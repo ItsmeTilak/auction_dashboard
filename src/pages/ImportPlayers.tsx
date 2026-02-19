@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Upload, FileDown, ShieldCheck } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -21,46 +22,47 @@ const ImportPlayers = () => {
 
   const handleUpload = () => {
     if (!fileName) {
-      showError("Please attach a CSV before uploading.");
+      showError("Attach a CSV before validating.");
       return;
     }
-    showSuccess("Upload queued. Validation report arriving shortly.");
+    showSuccess("Upload queued. Validation report en route.");
   };
 
   return (
     <div className="min-h-screen bg-[#FDF2F8] text-[#1F172A]">
-      <div className="mx-auto max-w-5xl space-y-10 px-4 py-12 lg:px-0">
-        <header className="space-y-2">
-          <p className="text-sm uppercase tracking-widest text-rose-500">
+      <div className="mx-auto flex max-w-5xl flex-col gap-10 px-4 py-12">
+        <header className="space-y-3">
+          <p className="text-sm uppercase tracking-[0.35em] text-[#F472B6]">
             Import lab
           </p>
           <h1 className="text-4xl font-semibold">Bulk players in minutes</h1>
-          <p className="text-rose-900/70">
+          <p className="text-[#9D174D]/80">
             Validate files before touching production data with instant toast feedback.
           </p>
         </header>
 
         <section className="grid gap-6 lg:grid-cols-2">
-          <Card className="border-none bg-white p-6 shadow-lg">
+          <Card className="border-none bg-white p-6 shadow-xl shadow-[#FADBDD]">
             <CardHeader className="p-0">
               <CardTitle className="text-2xl text-[#0F172A]">
                 Upload workspace
               </CardTitle>
             </CardHeader>
             <CardContent className="mt-6 space-y-6 p-0">
-              <div className="rounded-[24px] border-2 border-dashed border-rose-200 bg-rose-50 p-6 text-center">
+              <label
+                htmlFor="player-upload"
+                className="flex flex-col items-center gap-3 rounded-[28px] border-2 border-dashed border-rose-200 bg-rose-50 p-8 text-center transition hover:border-rose-400 hover:bg-rose-100"
+              >
+                <Upload className="h-8 w-8 text-rose-500" />
                 <p className="text-lg font-semibold text-rose-700">
                   Drag & drop CSV
                 </p>
                 <p className="text-sm text-rose-500">
                   or browse from your computer
                 </p>
-                <label
-                  htmlFor="player-upload"
-                  className="mt-4 inline-flex cursor-pointer rounded-full bg-rose-600 px-5 py-2 text-white hover:bg-rose-500"
-                >
+                <span className="rounded-full bg-rose-600 px-5 py-2 text-sm font-semibold text-white">
                   Browse files
-                </label>
+                </span>
                 <input
                   id="player-upload"
                   type="file"
@@ -73,26 +75,30 @@ const ImportPlayers = () => {
                     Attached: <span className="font-semibold">{fileName}</span>
                   </p>
                 )}
-              </div>
+              </label>
               <div className="flex flex-wrap gap-4">
                 <Button
-                  className="rounded-full bg-rose-600 px-6 text-white hover:bg-rose-500"
+                  className="flex-1 rounded-full bg-rose-600 px-6 text-white hover:bg-rose-500"
                   onClick={handleUpload}
                 >
                   Validate & Upload
                 </Button>
                 <Button
                   variant="secondary"
-                  className="rounded-full border border-rose-200 bg-white text-rose-600 hover:bg-rose-50"
+                  className="flex-1 rounded-full border border-rose-200 bg-white text-rose-600 hover:bg-rose-50"
                   onClick={handleTemplateDownload}
                 >
-                  Download template
+                  <FileDown className="mr-2 h-4 w-4" />
+                  Template
                 </Button>
+              </div>
+              <div className="rounded-3xl bg-[#FFF1F2] p-4 text-sm text-[#9D174D]">
+                Files never leave the browser until validated. We log every import with a checksum.
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border-none bg-white p-6 shadow-lg">
+          <Card className="border-none bg-white p-6 shadow-xl shadow-[#FADBDD]">
             <CardHeader className="p-0">
               <CardTitle className="text-2xl text-[#0F172A]">
                 Column guide
@@ -102,7 +108,7 @@ const ImportPlayers = () => {
               {importColumns.map((column) => (
                 <div
                   key={column.key}
-                  className="rounded-2xl bg-[#F8FAFC] px-4 py-3"
+                  className="rounded-3xl bg-[#F8FAFC] px-4 py-3"
                 >
                   <div className="flex items-center justify-between">
                     <p className="text-lg font-semibold text-[#0F172A]">
@@ -112,15 +118,26 @@ const ImportPlayers = () => {
                       {column.key}
                     </Badge>
                   </div>
-                  <p className="text-sm text-slate-500">{column.description}</p>
-                  <p className="text-sm text-slate-400">
-                    Sample: {column.sample}
-                  </p>
+                  <p className="text-sm text-[#475467]">{column.description}</p>
+                  <p className="text-sm text-[#94A3B8]">Sample: {column.sample}</p>
                 </div>
               ))}
             </CardContent>
           </Card>
         </section>
+
+        <Card className="border-none bg-white p-6 shadow-xl shadow-[#FADBDD]">
+          <CardHeader className="p-0 flex flex-wrap items-center gap-3">
+            <ShieldCheck className="h-5 w-5 text-rose-500" />
+            <CardTitle className="text-2xl text-[#0F172A]">Import checklist</CardTitle>
+          </CardHeader>
+          <CardContent className="mt-4 space-y-2 p-0 text-[#475467]">
+            <p>• Use CSV UTF-8 encoding with comma separators.</p>
+            <p>• Keep column headers exactly as shown in the guide above.</p>
+            <p>• Flag captain candidates with TRUE to trigger rule reminders.</p>
+            <p>• Upload limit: 1,000 players per file.</p>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

@@ -1,8 +1,8 @@
+import { Trophy, Volume2, Zap } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { mockHouses, mockPlayers } from "@/data/mock-data";
-import { Trophy, Volume2 } from "lucide-react";
 
 const AudienceLive = () => {
   const leaderboard = [...mockHouses].sort(
@@ -11,20 +11,23 @@ const AudienceLive = () => {
   );
   const soldFeed = mockPlayers
     .filter((player) => player.status === "sold")
-    .slice(0, 5);
+    .slice(0, 6);
 
   return (
     <div className="min-h-screen bg-[#E0F2FE] text-[#0F172A]">
-      <div className="mx-auto max-w-6xl space-y-10 px-4 py-12 lg:px-0">
-        <header className="rounded-[32px] bg-white/90 p-8 shadow-xl">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <p className="text-sm uppercase tracking-widest text-slate-500">
+      <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-10">
+        <header className="rounded-[32px] bg-white/80 p-8 shadow-xl">
+          <div className="flex flex-wrap items-center justify-between gap-6">
+            <div className="space-y-3">
+              <p className="text-sm uppercase tracking-[0.4em] text-[#7C8EA3]">
                 Live broadcast
               </p>
               <h1 className="text-4xl font-semibold">Audience energy board</h1>
+              <p className="text-[#475467]">
+                Purse momentum, spotlight reels, and social cues—everything the crowd needs to cheer louder.
+              </p>
             </div>
-            <div className="flex items-center gap-3 rounded-full bg-[#0EA5A7] px-4 py-2 text-white shadow">
+            <div className="flex items-center gap-3 rounded-full bg-[#0EA5A7] px-6 py-3 text-white">
               <Volume2 className="h-5 w-5" />
               Hype synced
             </div>
@@ -38,11 +41,11 @@ const AudienceLive = () => {
             return (
               <Card
                 key={house.id}
-                className="border-none bg-white/90 p-6 shadow-lg"
+                className="border-none bg-white/90 p-6 shadow-lg shadow-[#BFDBFE]"
               >
                 <CardHeader className="flex flex-row items-center justify-between p-0">
                   <CardTitle className="flex items-center gap-3 text-2xl text-[#0F172A]">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#DBEAFE] text-lg font-semibold text-[#1D4ED8]">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#DBEAFE] text-lg font-semibold text-[#1D4ED8]">
                       #{index + 1}
                     </span>
                     {house.name}
@@ -53,7 +56,7 @@ const AudienceLive = () => {
                 </CardHeader>
                 <CardContent className="mt-6 space-y-3 p-0">
                   <Progress value={percent} className="h-2 rounded-full" />
-                  <p className="text-sm text-slate-500">
+                  <p className="text-sm text-[#475467]">
                     ₹{(house.remainingPurse / 1000).toFixed(0)}K remaining
                   </p>
                 </CardContent>
@@ -63,29 +66,28 @@ const AudienceLive = () => {
         </section>
 
         <section className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-          <Card className="border-none bg-white/95 p-6 shadow-lg">
+          <Card className="border-none bg-white/95 p-6 shadow-xl shadow-[#C7D2FE]">
             <CardHeader className="p-0">
-              <CardTitle className="flex items-center gap-2 text-2xl text-[#0F172A]">
+              <CardTitle className="flex items-center gap-2 text-2xl">
                 <Trophy className="h-5 w-5 text-[#F97316]" />
-                Sold feed
+                Sold highlight reel
               </CardTitle>
             </CardHeader>
             <CardContent className="mt-4 space-y-4 p-0">
               {soldFeed.map((player) => (
                 <div
                   key={player.id}
-                  className="flex flex-wrap items-center justify-between rounded-2xl bg-[#F8FAFC] px-4 py-3"
+                  className="flex flex-wrap items-center justify-between rounded-3xl bg-[#F8FAFC] px-4 py-3"
                 >
                   <div>
                     <p className="text-lg font-semibold text-[#0F172A]">
                       {player.name}
                     </p>
-                    <p className="text-sm text-slate-500">
+                    <p className="text-sm text-[#475467]">
                       Captured by{" "}
                       {
-                        mockHouses.find(
-                          (house) => house.id === player.houseId,
-                        )?.name
+                        mockHouses.find((house) => house.id === player.houseId)
+                          ?.name
                       }
                     </p>
                   </div>
@@ -96,28 +98,34 @@ const AudienceLive = () => {
               ))}
             </CardContent>
           </Card>
-
-          <Card className="border-none bg-[#0F172A] p-6 text-white shadow-lg">
+          <Card className="border-none bg-[#0F172A] p-6 text-white shadow-xl shadow-[#0F172A]/30">
             <CardHeader className="p-0">
-              <CardTitle className="text-2xl">Spotlight moments</CardTitle>
+              <CardTitle className="text-2xl">Spotlight cues</CardTitle>
             </CardHeader>
-            <CardContent className="mt-4 space-y-4 p-0">
-              <div className="rounded-2xl bg-white/10 p-4">
-                <p className="text-sm text-white/70">Next reveal</p>
+            <CardContent className="mt-5 space-y-4 p-0">
+              <div className="rounded-3xl bg-white/10 p-4">
+                <p className="text-sm text-white/60">Next reveal</p>
                 <p className="text-xl font-semibold">Sara George enters stage</p>
                 <p className="text-sm text-white/60">Accelerated round</p>
               </div>
-              <div className="rounded-2xl bg-white/10 p-4">
-                <p className="text-sm text-white/70">Chant cue</p>
+              <div className="rounded-3xl bg-white/10 p-4">
+                <p className="text-sm text-white/60">Chant cue</p>
                 <p className="text-xl font-semibold text-[#FDE68A]">
-                  “Lynx, Lynx, Lynx!”
+                  “Lynx! Lynx! Lynx!”
                 </p>
               </div>
-              <div className="rounded-2xl bg-white/10 p-4">
-                <p className="text-sm text-white/70">Social ticker</p>
+              <div className="rounded-3xl bg-white/10 p-4">
+                <p className="text-sm text-white/60">Social ticker</p>
                 <p className="text-xl font-semibold">
-                  #MBALive trended in 12 mins
+                  #MBALive trending No.3 in the city
                 </p>
+              </div>
+              <div className="rounded-3xl bg-white/10 p-4 flex items-center gap-3">
+                <Zap className="h-6 w-6 text-[#F97316]" />
+                <div>
+                  <p className="text-sm text-white/60">Energy meter</p>
+                  <p className="text-xl font-semibold">Crowd hype +24%</p>
+                </div>
               </div>
             </CardContent>
           </Card>
