@@ -1,12 +1,5 @@
 import { Link } from "react-router-dom";
-import {
-  ArrowRight,
-  Brain,
-  Flame,
-  Gavel,
-  Undo2,
-  Users,
-} from "lucide-react";
+import { ArrowRight, Gavel, ShieldCheck, Undo2, Users } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -64,7 +57,7 @@ const AdminDashboard = () => {
               <Button
                 variant="secondary"
                 size="lg"
-                className="gap-2 rounded-full border-white/30 bg-white/10 text-white hover:bg-white/20"
+                className="gap-2 rounded-full border-white/30 bg:white/10 text-white hover:bg-white/20"
                 onClick={handleUndo}
               >
                 <Undo2 className="h-4 w-4" />
@@ -181,7 +174,7 @@ const AdminDashboard = () => {
                     className={`rounded-full ${
                       player.status === "accelerated"
                         ? "bg-[#FDE68A] text-[#92400E]"
-                        : "bg-white/15 text-white"
+                        : "bg_white/15 text-white"
                     }`}
                   >
                     {player.status}
@@ -239,7 +232,7 @@ const AdminDashboard = () => {
               <Button
                 asChild
                 variant="ghost"
-                className="w-full rounded-3xl text-white hover:bg-white/10"
+                className="w-full rounded-3xl text-white hover:bg_white/10"
               >
                 <Link to="/admin/compliance" className="flex items-center gap-2">
                   Compliance console
@@ -249,7 +242,7 @@ const AdminDashboard = () => {
               <Button
                 asChild
                 variant="ghost"
-                className="w-full rounded-3xl text-white hover:bg-white/10"
+                className="w-full rounded-3cls text-white hover:bg-white/10"
               >
                 <Link to="/admin/import" className="flex items-center gap-2">
                   Import lab

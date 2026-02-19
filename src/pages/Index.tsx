@@ -1,13 +1,6 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import {
-  Activity,
-  ArrowRight,
-  Gavel,
-  Radio,
-  ShieldCheck,
-  Users,
-} from "lucide-react";
+import { Activity, ArrowRight, Gavel, Radio, ShieldCheck } from "lucide-react";
 import { MadeWithDyad } from "@/components/made-with-dyad";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -29,28 +22,32 @@ const Index = () => {
   const modules = [
     {
       title: "Control room",
-      description: "Bid, undo, and purse controls for auction admins.",
+      description:
+        "Live bidding, undo stack, and purse tracking for the operations committee.",
       href: "/admin",
       accent: "bg-[#FF8A5B]",
       icon: <Gavel className="h-5 w-5 text-white" />,
     },
     {
-      title: "Live broadcast",
-      description: "High-energy ticker and spotlighted wins for audiences.",
+      title: "Arena broadcast",
+      description:
+        "Crowd-facing leaderboard and hype cues for the Super League stage.",
       href: "/live",
       accent: "bg-[#0EA5A7]",
       icon: <Radio className="h-5 w-5 text-white" />,
     },
     {
       title: "Compliance watch",
-      description: "Automatic traffic lights, penalties, and rulebook checks.",
+      description:
+        "Traffic lights that keep every house aligned with Super League rules.",
       href: "/admin/compliance",
       accent: "bg-[#7C3AED]",
       icon: <ShieldCheck className="h-5 w-5 text-white" />,
     },
     {
       title: "Import lab",
-      description: "CSV validation, previews, and template downloads.",
+      description:
+        "CSV validation and onboarding for player registrations and transfers.",
       href: "/admin/import",
       accent: "bg-[#F43F5E]",
       icon: <Activity className="h-5 w-5 text-white" />,
@@ -58,9 +55,12 @@ const Index = () => {
   ];
 
   const heroStats = [
-    { label: "Spend captured", value: `₹${spend.toFixed(1)}L` },
-    { label: "Houses synced", value: mockHouses.length },
-    { label: "Compliance clear", value: `${compliantCount} / ${mockHouses.length}` },
+    { label: "Spend tracked", value: `₹${spend.toFixed(1)}L` },
+    { label: "Houses registered", value: mockHouses.length },
+    {
+      label: "Compliance clear",
+      value: `${compliantCount} / ${mockHouses.length}`,
+    },
   ];
 
   return (
@@ -74,14 +74,15 @@ const Index = () => {
         >
           <div className="space-y-6 p-8">
             <Badge className="w-fit rounded-full bg-[#FFEDD5] text-[#C2410C]">
-              MBA ESG Auction OS
+              ESG Super League 2.0
             </Badge>
             <h1 className="text-4xl font-semibold leading-tight md:text-5xl">
-              Reimagine house auctions with bold data, cinematic motion, and instant controls.
+              MBA ESG&apos;s auction nerve center for Super League captains.
             </h1>
             <p className="text-lg text-[#475467]">
-              A trio of dashboards keeps admins decisive, the crowd energized, and compliance on guard—
-              all orchestrated through React, realtime pipes, and shadcn components.
+              Built purely for our campus festival, this console keeps the auction
+              team, commentators, and student squads aligned on every bid before
+              we transition into the full tournament dashboard.
             </p>
             <div className="flex flex-wrap gap-4">
               <Button
@@ -90,7 +91,7 @@ const Index = () => {
                 className="rounded-full bg-[#F97316] px-6 text-white hover:bg-[#ea6b12]"
               >
                 <Link to="/admin" className="flex items-center gap-2">
-                  Launch control room
+                  Enter control room
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
@@ -100,7 +101,7 @@ const Index = () => {
                 size="lg"
                 className="rounded-full border-[#0EA5A7] bg-white px-6 text-[#0EA5A7] hover:bg-[#E0F7F4]"
               >
-                <Link to="/live">Preview live board</Link>
+                <Link to="/live">Open arena board</Link>
               </Button>
             </div>
             <div className="grid gap-4 sm:grid-cols-3">
@@ -119,14 +120,14 @@ const Index = () => {
           <div className="relative overflow-hidden rounded-[32px]">
             <img
               src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80"
-              alt="Auction operations"
+              alt="MBA ESG auction operations"
               className="h-full w-full object-cover"
               loading="lazy"
             />
             <div className="absolute bottom-6 left-6 rounded-3xl bg-white/90 p-4 backdrop-blur">
               <p className="text-sm text-[#475467]">Live ticker</p>
               <p className="text-lg font-semibold text-[#0F172A]">
-                Aurora Hawks close Ira Menon @ ₹1.1L
+                Phoenix Griffins close Reuben Thomas @ ₹22K
               </p>
             </div>
           </div>
@@ -135,12 +136,15 @@ const Index = () => {
         <section className="space-y-6">
           <div className="flex flex-col gap-2">
             <p className="text-sm uppercase tracking-[0.3em] text-[#94A3B8]">
-              Mission stack
+              Campus modules
             </p>
-            <h2 className="text-3xl font-semibold">Purpose-built modules</h2>
+            <h2 className="text-3xl font-semibold">
+              Tailored workflows for ESG Super League 2.0
+            </h2>
             <p className="max-w-2xl text-[#475467]">
-              Each workspace builds on the same color logic, pill geometry, and responsive grid so the experience
-              feels cohesive—on stage, in war rooms, or on mobile.
+              Every screen shares the same color language and rounded geometry so
+              student volunteers, faculty mentors, and sports committees can swap
+              roles without relearning the system.
             </p>
           </div>
           <div className="grid gap-6 md:grid-cols-2">
@@ -150,7 +154,9 @@ const Index = () => {
                 className="flex h-full flex-col justify-between border-none bg-white p-6 shadow-lg shadow-[#E2E8F0]"
               >
                 <div className="flex items-center gap-3">
-                  <div className={`flex h-12 w-12 items-center justify-center rounded-2xl ${module.accent}`}>
+                  <div
+                    className={`flex h-12 w-12 items-center justify-center rounded-2xl ${module.accent}`}
+                  >
                     {module.icon}
                   </div>
                   <CardTitle className="text-2xl">{module.title}</CardTitle>
@@ -181,7 +187,9 @@ const Index = () => {
               <Badge className="w-fit rounded-full bg-[#E0E7FF] text-[#4338CA]">
                 Pipeline
               </Badge>
-              <CardTitle className="mt-3 text-2xl">Players on deck</CardTitle>
+              <CardTitle className="mt-3 text-2xl">
+                Players on the dais
+              </CardTitle>
             </CardHeader>
             <CardContent className="mt-6 flex flex-col gap-4 p-0">
               {upcoming.slice(0, 5).map((player) => (
@@ -193,7 +201,11 @@ const Index = () => {
                     <p className="text-lg font-semibold">{player.name}</p>
                     <p className="text-sm text-[#475467]">
                       Base ₹{player.basePrice.toLocaleString()} •{" "}
-                      {player.playsBadminton ? "Badminton" : player.playsFootball ? "Football" : "Cricket"}
+                      {player.playsBadminton
+                        ? "Badminton"
+                        : player.playsFootball
+                        ? "Football"
+                        : "Cricket"}
                     </p>
                   </div>
                   <Badge
@@ -214,13 +226,13 @@ const Index = () => {
               <p className="text-sm uppercase tracking-[0.3em] text-white/60">
                 Pulse brief
               </p>
-              <CardTitle className="text-2xl">Atmosphere memo</CardTitle>
+              <CardTitle className="text-2xl">Event atmosphere memo</CardTitle>
             </CardHeader>
             <CardContent className="mt-6 space-y-4 p-0 text-white/80">
               <div>
                 <p className="text-sm text-white/60">Biggest cheer</p>
                 <p className="text-xl font-semibold text-white">
-                  Zenith Rhinos steal captain slot in Round 8.
+                  Astra Wolves lock Ashish John Thomas after a bidding duel.
                 </p>
               </div>
               <div>
@@ -237,7 +249,7 @@ const Index = () => {
                       (house) => house.complianceStatus !== "compliant",
                     ).length
                   }{" "}
-                  houses flagged — ping admins.
+                  houses need roster updates before matchday.
                 </p>
               </div>
             </CardContent>

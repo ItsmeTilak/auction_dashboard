@@ -6,8 +6,103 @@ import { Button } from "@/components/ui/button";
 import { importColumns } from "@/data/mock-data";
 import { showError, showSuccess } from "@/utils/toast";
 
+interface ParsedPlayerRow {
+  name: string;
+  gender: string;
+  basePrice: number;
+  playsBadminton: boolean;
+  playsCricket: boolean;
+  playsFootball: boolean;
+}
+
+interface ParseResult {
+  rows: ParsedPlayerRow[];
+  errors: string[];
+}
+
+const REQUIRED_HEADERS = [
+  "name",
+  "gender",
+  "base_price",
+  "plays_badminton",
+  "plays_cricket",
+  "plays_football",
+];
+
+const normalizeBoolean = (value: string) => {
+  const normalized = value.trim().toLowerCase();
+  return ["yes", "true", "1"].includes(normalized);
+};
+
+const parseCsv = (text: string): ParseResult => {
+  const sanitized = text.replace(/\r/g, "").trim();
+  if (!sanitized) {
+    return { rows: [], errors: ["File is empty."] };
+  }
+
+  const lines = sanitized
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+
+  const [headerLine, ...dataLines] = lines;
+  const headers = headerLine
+    .split(",")
+    .map((header) => header.trim().toLowerCase());
+
+  const missing = REQUIRED_HEADERS.filter(
+    (requiredHeader) => !headers.includes(requiredHeader),
+  );
+
+  const errors: string[] = [];
+  if (missing.length) {
+    errors.push(`Missing columns: ${missing.join(", ")}`);
+  }
+
+  const rows: ParsedPlayerRow[] = [];
+  dataLines.forEach((line, index) => {
+    const rowNumber = index + 2; // header is row 1
+    const values = line.split(",").map((value) => value.trim());
+
+    if (values.filter((value) => value.length > 0).length === 0) {
+      return;
+    }
+
+    const getValue = (key: string) => {
+      const headerIndex = headers.indexOf(key);
+      return headerIndex === -1 ? "" : values[headerIndex] ?? "";
+    };
+
+    const basePriceRaw = getValue("base_price");
+    const basePrice = Number(basePriceRaw);
+    if (Number.isNaN(basePrice)) {
+      errors.push(`Row ${rowNumber} has an invalid base_price.`);
+      return;
+    }
+
+    if (!getValue("name")) {
+      errors.push(`Row ${rowNumber} is missing a player name.`);
+      return;
+    }
+
+    rows.push({
+      name: getValue("name"),
+      gender: getValue("gender"),
+      basePrice,
+      playsBadminton: normalizeBoolean(getValue("plays_badminton")),
+      playsCricket: normalizeBoolean(getValue("plays_cricket")),
+      playsFootball: normalizeBoolean(getValue("plays_football")),
+    });
+  });
+
+  return { rows, errors };
+};
+
 const ImportPlayers = () => {
   const [fileName, setFileName] = useState<string | null>(null);
+  const [records, setRecords] = useState<ParsedPlayerRow[]>([]);
+  const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const [lastValidatedAt, setLastValidatedAt] = useState<string | null>(null);
 
   const handleTemplateDownload = () => {
     showSuccess("Template download started.");
@@ -16,8 +111,22 @@ const ImportPlayers = () => {
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
-    setFileName(file.name);
-    showSuccess(`${file.name} ready for validation.`);
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = reader.result as string;
+      const { rows, errors } = parseCsv(text);
+      setRecords(rows);
+      setValidationErrors(errors);
+      setLastValidatedAt(null);
+      setFileName(file.name);
+      if (errors.length) {
+        showError("Parsed file with validation issues below.");
+        return;
+      }
+      showSuccess(`${file.name} parsed successfully. Ready to validate.`);
+    };
+    reader.readAsText(file);
   };
 
   const handleUpload = () => {
@@ -25,7 +134,18 @@ const ImportPlayers = () => {
       showError("Attach a CSV before validating.");
       return;
     }
-    showSuccess("Upload queued. Validation report en route.");
+    if (!records.length) {
+      showError("No player rows detected in the file.");
+      return;
+    }
+    if (validationErrors.length) {
+      showError("Resolve the validation errors before uploading.");
+      return;
+    }
+
+    const validatedAt = new Date().toLocaleTimeString();
+    setLastValidatedAt(validatedAt);
+    showSuccess(`Validated ${records.length} players at ${validatedAt}.`);
   };
 
   return (
@@ -125,6 +245,107 @@ const ImportPlayers = () => {
             </CardContent>
           </Card>
         </section>
+
+        {fileName && (
+          <Card className="border-none bg-white p-6 shadow-xl shadow-[#FADBDD]">
+            <CardHeader className="p-0 flex flex-wrap items-center justify-between gap-3">
+              <CardTitle className="text-2xl text-[#0F172A]">
+                Validation summary
+              </CardTitle>
+              {lastValidatedAt && (
+                <p className="text-sm text-[#475467]">
+                  Last validated at {lastValidatedAt}
+                </p>
+              )}
+            </CardHeader>
+            <CardContent className="mt-4 space-y-4 p-0 text-[#475467]">
+              <div className="flex flex-wrap gap-4 text-sm">
+                <div className="rounded-2xl bg-[#FDF2F8] px-4 py-3">
+                  <p className="text-xs uppercase tracking-[0.25em] text-[#F472B6]">
+                    Rows detected
+                  </p>
+                  <p className="text-2xl font-semibold text-[#9D174D]">
+                    {records.length}
+                  </p>
+                </div>
+                <div className="rounded-2xl bg-[#FFF7ED] px-4 py-3">
+                  <p className="text-xs uppercase tracking-[0.25em] text-[#D97706]">
+                    Issues
+                  </p>
+                  <p className="text-2xl font-semibold text-[#92400E]">
+                    {validationErrors.length}
+                  </p>
+                </div>
+              </div>
+              {validationErrors.length > 0 ? (
+                <div className="rounded-3xl bg-[#FEE2E2] p-4 text-[#991B1B]">
+                  <p className="font-semibold mb-2">Resolve these before upload:</p>
+                  <ul className="list-disc space-y-1 pl-5 text-sm">
+                    {validationErrors.map((error) => (
+                      <li key={error}>{error}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : records.length > 0 ? (
+                <div className="rounded-3xl bg-[#DCFCE7] p-4 text-[#14532D]">
+                  All checks passed. Hit “Validate & Upload” to log the import.
+                </div>
+              ) : null}
+              {records.length > 0 && (
+                <div className="space-y-2">
+                  <div className="overflow-x-auto rounded-2xl border border-rose-100">
+                    <table className="min-w-full divide-y divide-rose-100 text-sm">
+                      <thead className="bg-rose-50 text-[#9D174D]">
+                        <tr>
+                          <th className="px-3 py-2 text-left font-semibold">
+                            Name
+                          </th>
+                          <th className="px-3 py-2 text-left font-semibold">
+                            Gender
+                          </th>
+                          <th className="px-3 py-2 text-left font-semibold">
+                            Base ₹
+                          </th>
+                          <th className="px-3 py-2 text-left font-semibold">
+                            Badminton
+                          </th>
+                          <th className="px-3 py-2 text-left font-semibold">
+                            Cricket
+                          </th>
+                          <th className="px-3 py-2 text-left font-semibold">
+                            Football
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-rose-50">
+                        {records.slice(0, 5).map((row) => (
+                          <tr key={row.name}>
+                            <td className="px-3 py-2">{row.name}</td>
+                            <td className="px-3 py-2 capitalize">{row.gender}</td>
+                            <td className="px-3 py-2">₹{row.basePrice.toLocaleString()}</td>
+                            <td className="px-3 py-2">
+                              {row.playsBadminton ? "Yes" : "No"}
+                            </td>
+                            <td className="px-3 py-2">
+                              {row.playsCricket ? "Yes" : "No"}
+                            </td>
+                            <td className="px-3 py-2">
+                              {row.playsFootball ? "Yes" : "No"}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <p className="text-xs text-[#9D174D]">
+                    Showing first {Math.min(records.length, 5)} rows from{" "}
+                    {records.length} total.
+                  </p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
 
         <Card className="border-none bg-white p-6 shadow-xl shadow-[#FADBDD]">
           <CardHeader className="p-0 flex flex-wrap items-center gap-3">
