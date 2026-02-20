@@ -1,16 +1,31 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Gavel, ShieldCheck, Undo2, Users } from "lucide-react";
+import {
+  ArrowRight,
+  Gavel,
+  RefreshCcw,
+  ShieldCheck,
+  Undo2,
+  Users,
+} from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { QuickSellDialog } from "@/components/QuickSellDialog";
 import { useAuctionData } from "@/context/AuctionDataContext";
-import { showSuccess } from "@/utils/toast";
+import { showError, showSuccess } from "@/utils/toast";
 
 const AdminDashboard = () => {
-  const { houses, players, compliance, sellPlayer } = useAuctionData();
+  const {
+    houses,
+    players,
+    compliance,
+    sellPlayer,
+    undoLastSale,
+    canUndoSale,
+    resetAuction,
+  } = useAuctionData();
   const [isQuickSellOpen, setQuickSellOpen] = useState(false);
 
   const soldPlayers = players.filter((player) => player.status === "sold");
@@ -30,10 +45,18 @@ const AdminDashboard = () => {
     (player) => player.status === "accelerated",
   ).length;
 
-  const handleUndo = () =>
-    showSuccess("Undo timeline staged. Review before confirming.");
+  const handleUndo = () => {
+    const undone = undoLastSale();
+    if (undone) {
+      showSuccess("Last sale undone. Player returned to the queue.");
+    } else {
+      showError("No sales to undo yet.");
+    }
+  };
+
   const handleStrategy = () =>
     showSuccess("Strategy brief opened in your notes.");
+
   const handleQuickSellClick = () => setQuickSellOpen(true);
 
   const handleQuickSellConfirm = ({
@@ -48,6 +71,15 @@ const AdminDashboard = () => {
     sellPlayer(playerId, houseId, soldPrice);
     showSuccess("Sale recorded and purses updated.");
     setQuickSellOpen(false);
+  };
+
+  const handleReset = () => {
+    const confirmed = window.confirm(
+      "Reset all auction data? This clears players, purses, and history.",
+    );
+    if (!confirmed) return;
+    resetAuction();
+    showSuccess("Auction data reset. Import players to start fresh.");
   };
 
   return (
@@ -76,11 +108,21 @@ const AdminDashboard = () => {
               <Button
                 variant="secondary"
                 size="lg"
-                className="gap-2 rounded-full border-white/30 bg-white/10 text-white hover:bg-white/20"
+                disabled={!canUndoSale}
+                className="gap-2 rounded-full border-white/30 bg-white/10 text-white hover:bg-white/20 disabled:opacity-50"
                 onClick={handleUndo}
               >
                 <Undo2 className="h-4 w-4" />
-                Prep undo
+                Undo last sale
+              </Button>
+              <Button
+                variant="ghost"
+                size="lg"
+                className="gap-2 rounded-full border border-rose-500/40 text-rose-200 hover:bg-rose-600/20"
+                onClick={handleReset}
+              >
+                <RefreshCcw className="h-4 w-4" />
+                Reset data
               </Button>
               <Button
                 asChild
