@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -145,7 +145,10 @@ const AdminDashboard = () => {
               <CardTitle className="text-3xl text-white">₹{spend.toFixed(0)}K</CardTitle>
             </CardHeader>
             <CardContent className="mt-4 space-y-2 p-0">
-              <Progress value={progress} className="h-2 bg-white/20" />
+              <Progress
+                value={progress}
+                className="h-3 overflow-hidden rounded-full bg-white/15 [&>div]:bg-gradient-to-r [&>div]:from-[#F97316] [&>div]:via-[#FDBA74] [&>div]:to-[#FDE68A] [&>div]:shadow-[0_0_18px_rgba(253,186,116,0.65)]"
+              />
               <p className="text-sm text-slate-300">{progress}% of purse allocated</p>
             </CardContent>
           </Card>
@@ -203,6 +206,11 @@ const AdminDashboard = () => {
                     : status === "warning"
                     ? "bg-amber-100 text-amber-900"
                     : "bg-emerald-100 text-emerald-900";
+                const barStyle = {
+                  "--bar-color": house.colorCode,
+                  "--bar-glow": `${house.colorCode}66`,
+                } as CSSProperties;
+
                 return (
                   <div
                     key={house.id}
@@ -221,7 +229,8 @@ const AdminDashboard = () => {
                     </div>
                     <Progress
                       value={percent}
-                      className="mt-3 h-2 rounded-full bg-white/10"
+                      className="mt-3 h-2 overflow-hidden rounded-full bg-white/10 [&>div]:bg-[var(--bar-color)] [&>div]:shadow-[0_0_18px_var(--bar-glow)]"
+                      style={barStyle}
                     />
                   </div>
                 );

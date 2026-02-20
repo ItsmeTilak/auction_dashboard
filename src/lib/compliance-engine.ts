@@ -9,18 +9,29 @@ export interface ComplianceStats {
   cricketersCount: number;
 }
 
+const getGenderKey = (gender: Player["gender"]): string => {
+  if (typeof gender === "string") {
+    return gender.toLowerCase();
+  }
+  return gender;
+};
+
 export const computeComplianceStats = (players: Player[]): ComplianceStats => {
   const totals: ComplianceStats = {
     totalPlayers: players.length,
-    womenCount: players.filter((p) => p.gender === "female").length,
+    womenCount: players.filter(
+      (player) => getGenderKey(player.gender) === "female",
+    ).length,
     menBadmintonCount: players.filter(
-      (p) => p.gender === "male" && p.playsBadminton,
+      (player) =>
+        getGenderKey(player.gender) === "male" && Boolean(player.playsBadminton),
     ).length,
     womenBadmintonCount: players.filter(
-      (p) => p.gender === "female" && p.playsBadminton,
+      (player) =>
+        getGenderKey(player.gender) === "female" && Boolean(player.playsBadminton),
     ).length,
-    footballersCount: players.filter((p) => p.playsFootball).length,
-    cricketersCount: players.filter((p) => p.playsCricket).length,
+    footballersCount: players.filter((player) => Boolean(player.playsFootball)).length,
+    cricketersCount: players.filter((player) => Boolean(player.playsCricket)).length,
   };
 
   return totals;
