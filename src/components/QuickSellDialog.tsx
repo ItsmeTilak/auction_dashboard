@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -25,6 +25,7 @@ interface QuickSellDialogProps {
   onOpenChange: (open: boolean) => void;
   players: Player[];
   houses: House[];
+  selectedPlayerId?: string | null;
   onConfirm: (payload: {
     playerId: string;
     houseId: string;
@@ -37,6 +38,7 @@ export const QuickSellDialog = ({
   onOpenChange,
   players,
   houses,
+  selectedPlayerId,
   onConfirm,
 }: QuickSellDialogProps) => {
   const [playerId, setPlayerId] = useState("");
@@ -47,6 +49,12 @@ export const QuickSellDialog = ({
     () => players.filter((player) => player.status !== "sold"),
     [players],
   );
+
+  useEffect(() => {
+    if (selectedPlayerId && selectedPlayerId !== playerId) {
+      setPlayerId(selectedPlayerId);
+    }
+  }, [selectedPlayerId, playerId]);
 
   const resetForm = () => {
     setPlayerId("");

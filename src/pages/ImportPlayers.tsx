@@ -180,7 +180,7 @@ const ImportPlayers = () => {
 
   return (
     <div className="min-h-screen bg-[#FDF2F8] text-[#1F172A]">
-      <div className="mx-auto flex max-w-5xl flex-col gap-10 px-4 py-12">
+      <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-10 px-4 py-12 lg:px-6">
         <header className="space-y-3">
           <p className="text-sm uppercase tracking-[0.35em] text-[#F472B6]">
             Import lab

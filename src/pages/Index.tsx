@@ -65,7 +65,7 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-[#FFF9F2] text-[#0F172A]">
-      <div className="mx-auto flex max-w-6xl flex-col gap-16 px-4 py-10 lg:px-0">
+      <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-16 px-4 py-10 lg:px-6">
         <motion.section
           initial={{ opacity: 0, y: 32 }}
           animate={{ opacity: 1, y: 0 }}

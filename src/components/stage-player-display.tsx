@@ -36,7 +36,7 @@ export const StagePlayerDisplay = ({
           <CardTitle className="text-3xl text-[#0F172A]">Spotlight stream</CardTitle>
         </div>
       </CardHeader>
-      <CardContent className="mt-6 grid gap-6 md:grid-cols-[1.1fr_0.9fr] p-0">
+      <CardContent className="mt-6 grid gap-6 lg:grid-cols-[1.1fr_0.9fr] p-0">
         {player ? (
           <>
             <div className="space-y-4">
@@ -73,17 +73,21 @@ export const StagePlayerDisplay = ({
                 <span className="font-semibold">{player.status}</span>
               </p>
             </div>
-            <div className="overflow-hidden rounded-[28px] border-2 border-[#BFDBFE] bg-[#DBEAFE]">
-              <img
-                src={player.photoUrl ?? FALLBACK_PHOTO}
-                alt={player.name}
-                className="h-full w-full object-cover"
-                loading="lazy"
-              />
+            <div className="flex w-full justify-center">
+              <div className="w-full max-w-sm rounded-[32px] border-4 border-white bg-gradient-to-b from-[#E0E7FF] to-[#C7D2FE] p-4 shadow-xl">
+                <div className="aspect-[3/4] overflow-hidden rounded-[22px] border border-[#BFDBFE] bg-white">
+                  <img
+                    src={player.photoUrl ?? FALLBACK_PHOTO}
+                    alt={player.name}
+                    className="h-full w-full object-cover"
+                    loading="lazy"
+                  />
+                </div>
+              </div>
             </div>
           </>
         ) : (
-          <div className="md:col-span-2 rounded-3xl border-2 border-dashed border-[#BFDBFE] p-6 text-center text-[#475467]">
+          <div className="lg:col-span-2 rounded-3xl border-2 border-dashed border-[#BFDBFE] p-6 text-center text-[#475467]">
             <p className="text-lg font-semibold text-[#0F172A]">Waiting for the next reveal</p>
             <p className="text-sm">Stage is clear. Admin cockpit can select a player anytime.</p>
           </div>

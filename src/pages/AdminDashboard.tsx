@@ -96,7 +96,7 @@ const AdminDashboard = () => {
 
   return (
     <div className="min-h-screen bg-[#020617] text-white">
-      <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-10">
+      <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-10 px-4 py-10 lg:px-6">
         <header className="space-y-4">
           <Badge className="rounded-full border border-white/15 bg-white/10 text-amber-200">
             Admin cockpit
@@ -339,7 +339,7 @@ const AdminDashboard = () => {
               <Button
                 asChild
                 variant="ghost"
-                className="w-full rounded-3xl text-white_hover:bg-white/10"
+                className="w-full rounded-3xl text-white hover:bg-white/10"
               >
                 <Link to="/admin/compliance" className="flex items-center gap-2">
                   Compliance console
@@ -372,6 +372,7 @@ const AdminDashboard = () => {
         onOpenChange={setQuickSellOpen}
         players={players}
         houses={houses}
+        selectedPlayerId={stagePlayerId}
         onConfirm={handleQuickSellConfirm}
       />
     </div>

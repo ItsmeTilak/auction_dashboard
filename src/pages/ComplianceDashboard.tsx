@@ -14,7 +14,7 @@ const ComplianceDashboard = () => {
   return (
 
     <div className="min-h-screen bg-[#F5F6FB] text-[#0F172A]">
-      <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-12">
+      <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-10 px-4 py-12 lg:px-6">
         <header className="space-y-3">
           <p className="text-sm uppercase tracking-[0.35em] text-[#94A3B8]">
             Compliance console
