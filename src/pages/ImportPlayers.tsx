@@ -54,9 +54,7 @@ const parseCsv = (text: string): ParseResult => {
     .filter((line) => line.length > 0);
 
   const [headerLine, ...dataLines] = lines;
-  const headers = headerLine
-    .split(",")
-    .map(sanitizeHeader);
+  const headers = headerLine.split(",").map(sanitizeHeader);
 
   const missing = REQUIRED_HEADERS.filter(
     (requiredHeader) => !headers.includes(requiredHeader),
@@ -119,6 +117,7 @@ const ImportPlayers = () => {
   const [records, setRecords] = useState<ParsedPlayerRow[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [lastValidatedAt, setLastValidatedAt] = useState<string | null>(null);
+  const [workspaceStatus, setWorkspaceStatus] = useState("Attach a CSV to begin.");
   const { applyImportedPlayers } = useAuctionData();
 
   const handleTemplateDownload = () => {
@@ -138,9 +137,11 @@ const ImportPlayers = () => {
       setLastValidatedAt(null);
       setFileName(file.name);
       if (errors.length) {
+        setWorkspaceStatus("File parsed with validation issues.");
         showError("Parsed file with validation issues below.");
         return;
       }
+      setWorkspaceStatus(`Ready to validate ${rows.length} rows.`);
       showSuccess(`${file.name} parsed successfully. Ready to validate.`);
     };
     reader.readAsText(file);
@@ -154,7 +155,7 @@ const ImportPlayers = () => {
     if (!records.length) {
       showError("No player rows detected in the file.");
       return;
-       }
+    }
     if (validationErrors.length) {
       showError("Resolve the validation errors before uploading.");
       return;
@@ -175,12 +176,15 @@ const ImportPlayers = () => {
 
     const validatedAt = new Date().toLocaleTimeString();
     setLastValidatedAt(validatedAt);
-    showSuccess(`Validated ${records.length} players at ${validatedAt}. Data live across modules.`);
+    setWorkspaceStatus(`Validated ${records.length} players at ${validatedAt}.`);
+    showSuccess(
+      `Validated ${records.length} players at ${validatedAt}. Data live across modules.`,
+    );
   };
 
   return (
     <div className="min-h-screen bg-[#FDF2F8] text-[#1F172A]">
-      <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-10 px-4 py-12 lg:px-6">
+      <div className="mx-auto flex w-full max-w-[1500px] flex-col gap-10 px-4 py-12 lg:px-8">
         <header className="space-y-3">
           <p className="text-sm uppercase tracking-[0.35em] text-[#F472B6]">
             Import lab
@@ -190,6 +194,15 @@ const ImportPlayers = () => {
             Validate files before touching production data with instant toast feedback.
           </p>
         </header>
+
+        <Card className="border-none bg-white p-6 shadow-xl shadow-[#FADBDD]">
+          <CardHeader className="p-0 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+            <CardTitle className="text-xl text-[#0F172A]">Workspace status</CardTitle>
+            <Badge className="rounded-full bg-[#F472B6]/10 text-[#BE185D]">
+              {workspaceStatus}
+            </Badge>
+          </CardHeader>
+        </Card>
 
         <section className="grid gap-6 lg:grid-cols-2">
           <Card className="border-none bg-white p-6 shadow-xl shadow-[#FADBDD]">
@@ -309,7 +322,7 @@ const ImportPlayers = () => {
               </div>
               {validationErrors.length > 0 ? (
                 <div className="rounded-3xl bg-[#FEE2E2] p-4 text-[#991B1B]">
-                  <p className="font-semibold mb-2">Resolve these before upload:</p>
+                  <p className="mb-2 font-semibold">Resolve these before upload:</p>
                   <ul className="list-disc space-y-1 pl-5 text-sm">
                     {validationErrors.map((error) => (
                       <li key={error}>{error}</li>

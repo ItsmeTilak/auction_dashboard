@@ -87,9 +87,13 @@ export const StagePlayerDisplay = ({
             </div>
           </>
         ) : (
-          <div className="lg:col-span-2 rounded-3xl border-2 border-dashed border-[#BFDBFE] p-6 text-center text-[#475467]">
-            <p className="text-lg font-semibold text-[#0F172A]">Waiting for the next reveal</p>
-            <p className="text-sm">Stage is clear. Admin cockpit can select a player anytime.</p>
+          <div className="lg:col-span-2 rounded-3xl border-2 border-dashed border-[#BFDBFE] p-8 text-center text-[#475467]">
+            <p className="text-2xl font-semibold text-[#0F172A]">
+              Waiting for the next reveal
+            </p>
+            <p className="mt-2 text-base text-[#475467]">
+              Stage is clear. Admin cockpit can select a player anytime.
+            </p>
           </div>
         )}
       </CardContent>

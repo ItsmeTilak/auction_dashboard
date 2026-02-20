@@ -1,0 +1,19 @@
+<svg width="360" height="120" viewBox="0 0 360 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="logoGradient" x1="0" y1="0" x2="360" y2="120" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFB347"/>
+      <stop offset="0.5" stop-color="#FB923C"/>
+      <stop offset="1" stop-color="#0EA5A7"/>
+    </linearGradient>
+    <linearGradient id="logoAccent" x1="0" y1="0" x2="0" y2="120" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.05"/>
+    </linearGradient>
+  </defs>
+  <rect width="360" height="120" rx="28" fill="url(#logoGradient)"/>
+  <rect width="360" height="120" rx="28" fill="url(#logoAccent)"/>
+  <g font-family="Space Grotesk, Inter, sans-serif" font-weight="600">
+    <text x="32" y="65" font-size="48" fill="#0F172A">ESG</text>
+    <text x="32" y="98" font-size="24" letter-spacing="0.25em" fill="#0F172A">SUPER LEAGUE 2.0</text>
+  </g>
+</svg>

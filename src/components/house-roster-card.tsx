@@ -18,7 +18,17 @@ export const HouseRosterCard = ({ house, players }: HouseRosterCardProps) => {
   const percent = house.totalPurse
     ? Math.min(100, Math.round((spent / house.totalPurse) * 100))
     : 0;
-  const captainId = players[0]?.id ?? null;
+
+  const sortedPlayers = [...players].sort((a, b) => {
+    if (a.isCaptain && !b.isCaptain) return -1;
+    if (!a.isCaptain && b.isCaptain) return 1;
+    const aValue = a.soldPrice ?? a.basePrice;
+    const bValue = b.soldPrice ?? b.basePrice;
+    return bValue - aValue;
+  });
+
+  const roster = sortedPlayers;
+  const captainId = roster.find((player) => player.isCaptain)?.id ?? null;
 
   return (
     <Card
@@ -31,7 +41,7 @@ export const HouseRosterCard = ({ house, players }: HouseRosterCardProps) => {
           className="rounded-full px-4 py-1 text-white"
           style={{ backgroundColor: accent }}
         >
-          {players.length} {players.length === 1 ? "player" : "players"}
+          {roster.length} {roster.length === 1 ? "player" : "players"}
         </Badge>
       </CardHeader>
       <CardContent className="mt-5 space-y-4 p-0">
@@ -45,40 +55,43 @@ export const HouseRosterCard = ({ house, players }: HouseRosterCardProps) => {
             ₹{(house.remainingPurse / 1000).toFixed(0)}K remaining
           </p>
         </div>
-        {players.length === 0 ? (
+        {roster.length === 0 ? (
           <p className="rounded-2xl bg-[#F8FAFC] p-4 text-sm text-[#64748B]">
             No recruits yet. Waiting on the auction floor.
           </p>
         ) : (
           <div className="max-h-64 space-y-3 overflow-y-auto pr-2">
-            {players.map((player, index) => (
-              <div
-                key={player.id}
-                className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4"
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <p className="text-lg font-semibold text-[#0F172A]">{player.name}</p>
-                    <p className="text-sm text-[#475467]">
-                      ₹{player.soldPrice?.toLocaleString() ?? player.basePrice.toLocaleString()}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap items-center justify-end gap-2">
-                    {player.id === captainId && (
-                      <Badge className="rounded-full bg-[#FDE68A] text-[#92400E]">
-                        Captain
+            {roster.map((player) => {
+              const saleValue = player.soldPrice ?? player.basePrice;
+              return (
+                <div
+                  key={player.id}
+                  className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <p className="text-lg font-semibold text-[#0F172A]">{player.name}</p>
+                      <p className="text-sm text-[#475467]">
+                        ₹{saleValue.toLocaleString()}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-end gap-2">
+                      {player.isCaptain && (
+                        <Badge className="rounded-full bg-[#FDE68A] text-[#92400E]">
+                          Captain
+                        </Badge>
+                      )}
+                      <Badge className="rounded-full bg-white text-[#0F172A] shadow">
+                        {(player.selfAbility ?? "Roster")?.slice(0, 18)}
                       </Badge>
-                    )}
-                    <Badge className="rounded-full bg-white text-[#0F172A] shadow">
-                      {(player.selfAbility ?? "Roster")?.slice(0, 18)}
-                    </Badge>
+                    </div>
                   </div>
+                  {player.selfAbility && (
+                    <p className="mt-2 text-sm text-[#64748B]">{player.selfAbility}</p>
+                  )}
                 </div>
-                {player.selfAbility && (
-                  <p className="mt-2 text-sm text-[#64748B]">{player.selfAbility}</p>
-                )}
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </CardContent>

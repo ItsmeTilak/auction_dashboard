@@ -1,11 +1,45 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { Activity, ArrowRight, Gavel, Radio, ShieldCheck } from "lucide-react";
+import { ArrowRight, Gavel, Radio } from "lucide-react";
 import { MadeWithDyad } from "@/components/made-with-dyad";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuctionData } from "@/context/AuctionDataContext";
+
+const modules = [
+  {
+    title: "Control room",
+    description:
+      "Live bidding, undo stack, and purse telemetry for the operations committee.",
+    href: "/admin",
+    accent: "bg-[#FF8A5B]",
+    icon: <Gavel className="h-5 w-5 text-white" />,
+  },
+  {
+    title: "Arena broadcast",
+    description:
+      "Crowd-facing leaderboard and hype cues for the Super League stage.",
+    href: "/live",
+    accent: "bg-[#0EA5A7]",
+    icon: <Radio className="h-5 w-5 text-white" />,
+  },
+];
+
+const showcase = [
+  {
+    title: "Command tiers",
+    description: "Stage control, quick sell, and undo logic stay one tap apart.",
+  },
+  {
+    title: "Audience sync",
+    description: "Spotlight reels mirror every admin update without delay.",
+  },
+  {
+    title: "Roster compliance",
+    description: "Traffic lights stay inside the cockpit—no public leaks.",
+  },
+];
 
 const Index = () => {
   const { houses, players, compliance } = useAuctionData();
@@ -19,41 +53,6 @@ const Index = () => {
   const alerts = complianceTotal - compliantCount;
   const upcoming = players.filter((player) => player.status !== "sold");
 
-  const modules = [
-    {
-      title: "Control room",
-      description:
-        "Live bidding, undo stack, and purse tracking for the operations committee.",
-      href: "/admin",
-      accent: "bg-[#FF8A5B]",
-      icon: <Gavel className="h-5 w-5 text-white" />,
-    },
-    {
-      title: "Arena broadcast",
-      description:
-        "Crowd-facing leaderboard and hype cues for the Super League stage.",
-      href: "/live",
-      accent: "bg-[#0EA5A7]",
-      icon: <Radio className="h-5 w-5 text-white" />,
-    },
-    {
-      title: "Compliance watch",
-      description:
-        "Traffic lights that keep every house aligned with Super League rules.",
-      href: "/admin/compliance",
-      accent: "bg-[#7C3AED]",
-      icon: <ShieldCheck className="h-5 w-5 text-white" />,
-    },
-    {
-      title: "Import lab",
-      description:
-        "CSV validation and onboarding for player registrations and transfers.",
-      href: "/admin/import",
-      accent: "bg-[#F43F5E]",
-      icon: <Activity className="h-5 w-5 text-white" />,
-    },
-  ];
-
   const heroStats = [
     { label: "Spend tracked", value: `₹${spend.toFixed(1)}L` },
     { label: "Houses registered", value: houses.length },
@@ -65,24 +64,30 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-[#FFF9F2] text-[#0F172A]">
-      <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-16 px-4 py-10 lg:px-6">
+      <div className="mx-auto flex w-full max-w-[1500px] flex-col gap-20 px-4 py-12 lg:px-8">
         <motion.section
           initial={{ opacity: 0, y: 32 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="grid gap-10 rounded-[32px] bg-white shadow-2xl shadow-[#FFD7AF]/50 lg:grid-cols-[1.2fr_0.8fr]"
+          className="grid gap-10 rounded-[32px] bg-gradient-to-br from-white to-[#FFF0D7] shadow-2xl shadow-[#FFD7AF]/50 lg:grid-cols-[1.2fr_0.9fr]"
         >
-          <div className="space-y-6 p-8">
-            <Badge className="w-fit rounded-full bg-[#FFEDD5] text-[#C2410C]">
-              ESG Super League 2.0
-            </Badge>
-            <h1 className="text-4xl font-semibold leading-tight md:text-5xl">
+          <div className="space-y-6 p-10">
+            <div className="flex items-center gap-4">
+              <img
+                src="/esg-super-league-logo.svg"
+                alt="ESG Super League 2.0"
+                className="h-16 w-auto"
+              />
+              <span className="rounded-full bg-[#FDE68A] px-4 py-2 text-sm font-semibold text-[#92400E]">
+                Season 2.0
+              </span>
+            </div>
+            <h1 className="text-5xl font-semibold leading-tight">
               MBA ESG&apos;s auction nerve center for Super League captains.
             </h1>
             <p className="text-lg text-[#475467]">
-              Built purely for our campus festival, this console keeps the auction
-              team, commentators, and student squads aligned on every bid before
-              we transition into the full tournament dashboard.
+              Built for our campus festival, this console keeps the auction team, commentators,
+              and squads aligned on every bid before we transition into the full tournament dashboard.
             </p>
             <div className="flex flex-wrap gap-4">
               <Button
@@ -119,32 +124,25 @@ const Index = () => {
           </div>
           <div className="relative overflow-hidden rounded-[32px]">
             <img
-              src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80"
+              src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1100&q=80"
               alt="MBA ESG auction operations"
               className="h-full w-full object-cover"
               loading="lazy"
             />
-            <div className="absolute bottom-6 left-6 rounded-3xl bg-white/90 p-4 backdrop-blur">
-              <p className="text-sm text-[#475467]">Live ticker</p>
-              <p className="text-lg font-semibold text-[#0F172A]">
-                Phoenix Griffins close Reuben Thomas @ ₹22K
-              </p>
-            </div>
           </div>
         </motion.section>
 
         <section className="space-y-6">
           <div className="flex flex-col gap-2">
-            <p className="text-sm uppercase tracking-[0.3em] text-[#94A3B8]">
+            <p className="text-base uppercase tracking-[0.3em] text-[#94A3B8]">
               Campus modules
             </p>
-            <h2 className="text-3xl font-semibold">
+            <h2 className="text-4xl font-semibold">
               Tailored workflows for ESG Super League 2.0
             </h2>
-            <p className="max-w-2xl text-[#475467]">
-              Every screen shares the same color language and rounded geometry so
-              student volunteers, faculty mentors, and sports committees can swap
-              roles without relearning the system.
+            <p className="max-w-3xl text-[#475467]">
+              Every screen shares the same color language and rounded geometry so volunteers, mentors,
+              and committees can swap roles without relearning the system.
             </p>
           </div>
           <div className="grid gap-6 md:grid-cols-2">
@@ -249,6 +247,19 @@ const Index = () => {
               </div>
             </CardContent>
           </Card>
+        </section>
+
+        <section className="grid gap-6 lg:grid-cols-3">
+          {showcase.map((item) => (
+            <Card key={item.title} className="border-none bg-white p-6 shadow-lg shadow-[#E2E8F0]">
+              <CardHeader className="p-0">
+                <CardTitle className="text-2xl">{item.title}</CardTitle>
+              </CardHeader>
+              <CardContent className="mt-4 p-0 text-[#475467]">
+                {item.description}
+              </CardContent>
+            </Card>
+          ))}
         </section>
       </div>
       <MadeWithDyad />

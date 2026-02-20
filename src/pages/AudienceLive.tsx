@@ -40,11 +40,11 @@ const AudienceLive = () => {
 
   return (
     <div className="min-h-screen bg-[#E0F2FE] text-[#0F172A]">
-      <div className="relative mx-auto w-full max-w-[1400px] flex-col gap-10 px-4 py-10 lg:px-6">
-        <header className="mb-6 rounded-[32px] bg-white/80 p-8 shadow-xl">
+      <div className="relative mx-auto flex w-full max-w-[1500px] flex-col gap-10 px-4 py-10 lg:px-8">
+        <header className="rounded-[36px] bg-gradient-to-r from-white/90 to-[#DBEAFE]/80 p-8 shadow-xl shadow-[#93C5FD]/40">
           <div className="flex flex-wrap items-center justify-between gap-6">
             <div className="space-y-3">
-              <p className="text-sm uppercase tracking-[0.4em] text-[#7C8EA3]">
+              <p className="text-base uppercase tracking-[0.35em] text-[#7C8EA3]">
                 Live broadcast
               </p>
               <h1 className="text-4xl font-semibold">Audience energy board</h1>
@@ -73,11 +73,17 @@ const AudienceLive = () => {
           )}
         </AnimatePresence>
 
-        <section className="mb-10">
+        <section>
           <StagePlayerDisplay player={stagePlayer} houseName={stageHouse} />
         </section>
 
-        <section className="mb-10 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+        <section className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+          {houseRosters.map(({ house, roster }) => (
+            <HouseRosterCard key={house.id} house={house} players={roster} />
+          ))}
+        </section>
+
+        <section className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
           <Card className="border-none bg-white/95 p-6 shadow-xl shadow-[#C7D2FE]">
             <CardHeader className="p-0">
               <CardTitle className="flex items-center gap-2 text-2xl">
@@ -144,12 +150,6 @@ const AudienceLive = () => {
               </div>
             </CardContent>
           </Card>
-        </section>
-
-        <section className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {houseRosters.map(({ house, roster }) => (
-            <HouseRosterCard key={house.id} house={house} players={roster} />
-          ))}
         </section>
       </div>
     </div>

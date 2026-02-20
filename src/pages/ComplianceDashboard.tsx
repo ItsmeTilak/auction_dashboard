@@ -12,9 +12,8 @@ const badgeTone: Record<"compliant" | "warning" | "critical", string> = {
 const ComplianceDashboard = () => {
   const { houses, compliance } = useAuctionData();
   return (
-
     <div className="min-h-screen bg-[#F5F6FB] text-[#0F172A]">
-      <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-10 px-4 py-12 lg:px-6">
+      <div className="mx-auto flex w-full max-w-[1500px] flex-col gap-10 px-4 py-12 lg:px-8">
         <header className="space-y-3">
           <p className="text-sm uppercase tracking-[0.35em] text-[#94A3B8]">
             Compliance console
@@ -22,20 +21,20 @@ const ComplianceDashboard = () => {
           <h1 className="text-4xl font-semibold">
             Traffic-light guardrails for fairness
           </h1>
-          <p className="max-w-2xl text-[#475467]">
+          <p className="max-w-3xl text-[#475467]">
             Automatic rule checks alert admins before penalties hit the leaderboard. Keep parity intact with
             live snapshots, penalty ledgers, and a shareable rulebook.
           </p>
         </header>
 
-        <section className="grid gap-6 md:grid-cols-2">
+        <section className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
           {compliance.map((snapshot) => {
             const house = houses.find((candidate) => candidate.id === snapshot.houseId);
-
+            const rawStatus = house?.complianceStatus ?? "compliant";
             const tone =
-              house?.complianceStatus === "critical"
+              rawStatus === "critical"
                 ? badgeTone.critical
-                : house?.complianceStatus === "warning"
+                : rawStatus === "warning"
                 ? badgeTone.warning
                 : badgeTone.compliant;
 
@@ -50,7 +49,7 @@ const ComplianceDashboard = () => {
                       {house?.name ?? "Unknown house"}
                     </CardTitle>
                     <Badge className={`${tone} rounded-full`}>
-                      {house?.complianceStatus}
+                      {rawStatus}
                     </Badge>
                   </div>
                   <p className="text-sm text-[#475467]">
@@ -104,7 +103,6 @@ const ComplianceDashboard = () => {
             </CardHeader>
             <CardContent className="mt-5 flex flex-col gap-4 p-0">
               {houses.map((house) => (
-
                 <div
                   key={house.id}
                   className="flex items-center justify-between rounded-3xl bg-[#F8FAFC] px-4 py-3"
