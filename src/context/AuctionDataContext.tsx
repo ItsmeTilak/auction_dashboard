@@ -17,7 +17,8 @@ import {
   evaluateCompliance,
 } from "@/lib/compliance-engine";
 
-const STORAGE_KEY = "auction_players";
+const PLAYER_STORAGE_KEY = "auction_players";
+const HOUSE_STORAGE_KEY = "auction_houses";
 
 const DEFAULT_HOUSES: House[] = [
   {
@@ -54,6 +55,9 @@ const DEFAULT_HOUSES: House[] = [
   },
 ];
 
+const cloneDefaultHouses = (): House[] =>
+  DEFAULT_HOUSES.map((house) => ({ ...house }));
+
 export interface ImportedPlayerInput {
   name: string;
   gender: Gender;
@@ -68,33 +72,53 @@ interface AuctionDataContextValue {
   houses: House[];
   compliance: ComplianceSnapshot[];
   applyImportedPlayers: (rows: ImportedPlayerInput[]) => void;
+  sellPlayer: (playerId: string, houseId: string, soldPrice: number) => void;
 }
 
 const AuctionDataContext = createContext<AuctionDataContextValue | null>(null);
 
 export const AuctionDataProvider = ({ children }: { children: ReactNode }) => {
   const [players, setPlayers] = useState<Player[]>([]);
+  const [houses, setHouses] = useState<House[]>(() => cloneDefaultHouses());
 
   useEffect(() => {
     try {
-      const cached = localStorage.getItem(STORAGE_KEY);
-      if (!cached) return;
-      const parsed = JSON.parse(cached) as Player[];
-      setPlayers(parsed);
+      const cachedPlayers = localStorage.getItem(PLAYER_STORAGE_KEY);
+      if (cachedPlayers) {
+        const parsedPlayers = JSON.parse(cachedPlayers) as Player[];
+        setPlayers(parsedPlayers);
+      }
     } catch (error) {
       console.warn("Failed to parse cached players", error);
     }
   }, []);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(players));
+    try {
+      const cachedHouses = localStorage.getItem(HOUSE_STORAGE_KEY);
+      if (cachedHouses) {
+        const parsedHouses = JSON.parse(cachedHouses) as House[];
+        setHouses(parsedHouses);
+      }
+    } catch (error) {
+      console.warn("Failed to parse cached houses", error);
+    }
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem(PLAYER_STORAGE_KEY, JSON.stringify(players));
   }, [players]);
 
+  useEffect(() => {
+    localStorage.setItem(HOUSE_STORAGE_KEY, JSON.stringify(houses));
+  }, [houses]);
+
   const compliance = useMemo(() => {
-    const snapshots: ComplianceSnapshot[] = DEFAULT_HOUSES.map((house) => {
+    return houses.map((house) => {
       const housePlayers = players.filter((player) => player.houseId === house.id);
       const stats = computeComplianceStats(housePlayers);
       const evaluation = evaluateCompliance(stats);
+
       return {
         houseId: house.id,
         totalPlayers: stats.totalPlayers,
@@ -108,8 +132,7 @@ export const AuctionDataProvider = ({ children }: { children: ReactNode }) => {
         lastUpdated: new Date().toISOString(),
       };
     });
-    return snapshots;
-  }, [players]);
+  }, [houses, players]);
 
   const applyImportedPlayers = (rows: ImportedPlayerInput[]) => {
     const mapped: Player[] = rows.map((row, index) => ({
@@ -125,12 +148,48 @@ export const AuctionDataProvider = ({ children }: { children: ReactNode }) => {
       playsCricket: row.playsCricket,
       playsFootball: row.playsFootball,
     }));
+
     setPlayers(mapped);
+    setHouses(cloneDefaultHouses());
+  };
+
+  const sellPlayer = (playerId: string, houseId: string, soldPrice: number) => {
+    setPlayers((prevPlayers) =>
+      prevPlayers.map((player) =>
+        player.id === playerId
+          ? {
+              ...player,
+              status: "sold",
+              soldPrice,
+              houseId,
+            }
+          : player,
+      ),
+    );
+
+    setHouses((prevHouses) =>
+      prevHouses.map((house) => {
+        if (house.id !== houseId) return house;
+
+        const updatedRemaining = Math.max(0, house.remainingPurse - soldPrice);
+        return {
+          ...house,
+          remainingPurse: updatedRemaining,
+          playerCount: (house.playerCount ?? 0) + 1,
+        };
+      }),
+    );
   };
 
   return (
     <AuctionDataContext.Provider
-      value={{ players, houses: DEFAULT_HOUSES, compliance, applyImportedPlayers }}
+      value={{
+        players,
+        houses,
+        compliance,
+        applyImportedPlayers,
+        sellPlayer,
+      }}
     >
       {children}
     </AuctionDataContext.Provider>
