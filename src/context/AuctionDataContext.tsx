@@ -19,6 +19,7 @@ import {
 
 const PLAYER_STORAGE_KEY = "auction_players";
 const HOUSE_STORAGE_KEY = "auction_houses";
+const SALE_HISTORY_STORAGE_KEY = "auction_sales";
 
 const DEFAULT_HOUSES: House[] = [
   {
@@ -58,6 +59,13 @@ const DEFAULT_HOUSES: House[] = [
 const cloneDefaultHouses = (): House[] =>
   DEFAULT_HOUSES.map((house) => ({ ...house }));
 
+interface SaleRecord {
+  playerId: string;
+  houseId: string;
+  soldPrice: number;
+  timestamp: string;
+}
+
 export interface ImportedPlayerInput {
   name: string;
   gender: Gender;
@@ -73,6 +81,9 @@ interface AuctionDataContextValue {
   compliance: ComplianceSnapshot[];
   applyImportedPlayers: (rows: ImportedPlayerInput[]) => void;
   sellPlayer: (playerId: string, houseId: string, soldPrice: number) => void;
+  undoLastSale: () => boolean;
+  canUndoSale: boolean;
+  resetAuction: () => void;
 }
 
 const AuctionDataContext = createContext<AuctionDataContextValue | null>(null);
@@ -80,13 +91,13 @@ const AuctionDataContext = createContext<AuctionDataContextValue | null>(null);
 export const AuctionDataProvider = ({ children }: { children: ReactNode }) => {
   const [players, setPlayers] = useState<Player[]>([]);
   const [houses, setHouses] = useState<House[]>(() => cloneDefaultHouses());
+  const [saleHistory, setSaleHistory] = useState<SaleRecord[]>([]);
 
   useEffect(() => {
     try {
       const cachedPlayers = localStorage.getItem(PLAYER_STORAGE_KEY);
       if (cachedPlayers) {
-        const parsedPlayers = JSON.parse(cachedPlayers) as Player[];
-        setPlayers(parsedPlayers);
+        setPlayers(JSON.parse(cachedPlayers) as Player[]);
       }
     } catch (error) {
       console.warn("Failed to parse cached players", error);
@@ -97,11 +108,21 @@ export const AuctionDataProvider = ({ children }: { children: ReactNode }) => {
     try {
       const cachedHouses = localStorage.getItem(HOUSE_STORAGE_KEY);
       if (cachedHouses) {
-        const parsedHouses = JSON.parse(cachedHouses) as House[];
-        setHouses(parsedHouses);
+        setHouses(JSON.parse(cachedHouses) as House[]);
       }
     } catch (error) {
       console.warn("Failed to parse cached houses", error);
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      const cachedSales = localStorage.getItem(SALE_HISTORY_STORAGE_KEY);
+      if (cachedSales) {
+        setSaleHistory(JSON.parse(cachedSales) as SaleRecord[]);
+      }
+    } catch (error) {
+      console.warn("Failed to parse cached sales", error);
     }
   }, []);
 
@@ -112,6 +133,10 @@ export const AuctionDataProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     localStorage.setItem(HOUSE_STORAGE_KEY, JSON.stringify(houses));
   }, [houses]);
+
+  useEffect(() => {
+    localStorage.setItem(SALE_HISTORY_STORAGE_KEY, JSON.stringify(saleHistory));
+  }, [saleHistory]);
 
   const compliance = useMemo(() => {
     return houses.map((house) => {
@@ -151,6 +176,8 @@ export const AuctionDataProvider = ({ children }: { children: ReactNode }) => {
 
     setPlayers(mapped);
     setHouses(cloneDefaultHouses());
+    setSaleHistory([]);
+    localStorage.removeItem(SALE_HISTORY_STORAGE_KEY);
   };
 
   const sellPlayer = (playerId: string, houseId: string, soldPrice: number) => {
@@ -171,14 +198,76 @@ export const AuctionDataProvider = ({ children }: { children: ReactNode }) => {
       prevHouses.map((house) => {
         if (house.id !== houseId) return house;
 
-        const updatedRemaining = Math.max(0, house.remainingPurse - soldPrice);
         return {
           ...house,
-          remainingPurse: updatedRemaining,
+          remainingPurse: Math.max(0, house.remainingPurse - soldPrice),
           playerCount: (house.playerCount ?? 0) + 1,
         };
       }),
     );
+
+    setSaleHistory((prevHistory) => [
+      ...prevHistory,
+      {
+        playerId,
+        houseId,
+        soldPrice,
+        timestamp: new Date().toISOString(),
+      },
+    ]);
+  };
+
+  const undoLastSale = (): boolean => {
+    if (saleHistory.length === 0) {
+      return false;
+    }
+
+    const lastSale = saleHistory[saleHistory.length - 1];
+
+    setPlayers((prevPlayers) =>
+      prevPlayers.map((player) =>
+        player.id === lastSale.playerId
+          ? {
+              ...player,
+              status: "unsold",
+              soldPrice: null,
+              houseId: null,
+            }
+          : player,
+      ),
+    );
+
+    setHouses((prevHouses) =>
+      prevHouses.map((house) =>
+        house.id === lastSale.houseId
+          ? {
+              ...house,
+              remainingPurse: Math.min(
+                house.totalPurse,
+                house.remainingPurse + lastSale.soldPrice,
+              ),
+              playerCount: Math.max(0, (house.playerCount ?? 0) - 1),
+            }
+          : house,
+      ),
+    );
+
+    setSaleHistory((prevHistory) => prevHistory.slice(0, -1));
+    return true;
+  };
+
+  const resetAuction = () => {
+    setPlayers((prevPlayers) =>
+      prevPlayers.map((player) => ({
+        ...player,
+        status: "unsold",
+        soldPrice: null,
+        houseId: null,
+      })),
+    );
+    setHouses(cloneDefaultHouses());
+    setSaleHistory([]);
+    localStorage.removeItem(SALE_HISTORY_STORAGE_KEY);
   };
 
   return (
@@ -189,6 +278,9 @@ export const AuctionDataProvider = ({ children }: { children: ReactNode }) => {
         compliance,
         applyImportedPlayers,
         sellPlayer,
+        undoLastSale,
+        canUndoSale: saleHistory.length > 0,
+        resetAuction,
       }}
     >
       {children}
