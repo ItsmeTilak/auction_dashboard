@@ -10,7 +10,7 @@ import { useAuctionData } from "@/context/AuctionDataContext";
 import { showSuccess } from "@/utils/toast";
 
 const AdminDashboard = () => {
-  const { houses, players, compliance } = useAuctionData();
+  const { houses, players, compliance, sellPlayer } = useAuctionData();
   const [isQuickSellOpen, setQuickSellOpen] = useState(false);
 
   const soldPlayers = players.filter((player) => player.status === "sold");
@@ -35,6 +35,20 @@ const AdminDashboard = () => {
   const handleStrategy = () =>
     showSuccess("Strategy brief opened in your notes.");
   const handleQuickSellClick = () => setQuickSellOpen(true);
+
+  const handleQuickSellConfirm = ({
+    playerId,
+    houseId,
+    soldPrice,
+  }: {
+    playerId: string;
+    houseId: string;
+    soldPrice: number;
+  }) => {
+    sellPlayer(playerId, houseId, soldPrice);
+    showSuccess("Sale recorded and purses updated.");
+    setQuickSellOpen(false);
+  };
 
   return (
     <div className="min-h-screen bg-[#020617] text-white">
@@ -271,7 +285,13 @@ const AdminDashboard = () => {
         </section>
       </div>
 
-      <QuickSellDialog open={isQuickSellOpen} onOpenChange={setQuickSellOpen} />
+      <QuickSellDialog
+        open={isQuickSellOpen}
+        onOpenChange={setQuickSellOpen}
+        players={players}
+        houses={houses}
+        onConfirm={handleQuickSellConfirm}
+      />
     </div>
   );
 };
