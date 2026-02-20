@@ -6,18 +6,15 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { mockHouses, mockPlayers } from "@/data/mock-data";
+import { useAuctionData } from "@/context/AuctionDataContext";
 
 const Index = () => {
+  const { houses, players } = useAuctionData();
   const spend =
-    mockHouses.reduce(
-      (sum, house) => sum + (house.totalPurse - house.remainingPurse),
-      0,
-    ) / 100000;
-  const compliantCount = mockHouses.filter(
-    (house) => house.complianceStatus === "compliant",
-  ).length;
-  const upcoming = mockPlayers.filter((player) => player.status !== "sold");
+    houses.reduce((sum, house) => sum + (house.totalPurse - house.remainingPurse), 0) /
+    100000;
+  const compliantCount = houses.filter((house) => house.complianceStatus === "compliant").length;
+  const upcoming = players.filter((player) => player.status !== "sold");
 
   const modules = [
     {
@@ -232,8 +229,9 @@ const Index = () => {
               <div>
                 <p className="text-sm text-white/60">Biggest cheer</p>
                 <p className="text-xl font-semibold text-white">
-                  Astra Wolves lock Ashish John Thomas after a bidding duel.
+                  Emerald United edges a 6-way bidding war for Vaishnavi.
                 </p>
+  
               </div>
               <div>
                 <p className="text-sm text-white/60">Next cue</p>

@@ -4,12 +4,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { mockHouses, mockPlayers } from "@/data/mock-data";
+import { useAuctionData } from "@/context/AuctionDataContext";
 import { showSuccess } from "@/utils/toast";
 
 const AdminDashboard = () => {
-  const soldPlayers = mockPlayers.filter((player) => player.status === "sold");
-  const activePipeline = mockPlayers.filter((player) => player.status !== "sold");
+  const { houses, players, compliance } = useAuctionData();
+  const soldPlayers = players.filter((player) => player.status === "sold");
+  const activePipeline = players.filter((player) => player.status !== "sold");
   const spend =
     soldPlayers.reduce(
       (sum, player) => sum + (player.soldPrice ?? 0),
@@ -17,11 +18,13 @@ const AdminDashboard = () => {
     ) / 1000;
   const progress = Math.min(
     100,
-    Math.round(
-      (soldPlayers.reduce((sum, player) => sum + (player.soldPrice ?? 0), 0) /
-        mockHouses.reduce((sum, house) => sum + house.totalPurse, 0)) *
-        100,
-    ),
+    houses.length === 0
+      ? 0
+      : Math.round(
+          (soldPlayers.reduce((sum, player) => sum + (player.soldPrice ?? 0), 0) /
+            houses.reduce((sum, house) => sum + house.totalPurse, 0)) *
+            100,
+        ),
   );
 
   const handleSell = () =>
@@ -92,17 +95,24 @@ const AdminDashboard = () => {
             <CardHeader className="p-0">
               <p className="text-sm text-white/70">Compliance watch</p>
               <CardTitle className="text-3xl">
-                {mockHouses.filter((house) => house.complianceStatus !== "compliant").length} flags
+                {
+                  compliance.filter((snapshot) => !snapshot.isCompliant).length
+                } flags
               </CardTitle>
             </CardHeader>
             <CardContent className="mt-4 space-y-2 p-0 text-white/70">
-              {mockHouses.slice(0, 3).map((house) => (
-                <p key={house.id}>
-                  {house.name} — {house.complianceStatus}
+              {compliance.slice(0, 3).map((snapshot) => (
+                <p key={snapshot.houseId}>
+                  {
+                    houses.find((house) => house.id === snapshot.houseId)?.name ??
+                    "House"
+                  } —{" "}
+                  {snapshot.complianceIssues.length === 0 ? "clear" : "action needed"}
                 </p>
               ))}
             </CardContent>
           </Card>
+
           <Card className="border-white/10 bg-white/5 p-6 backdrop-blur">
             <CardHeader className="p-0">
               <p className="text-sm text-white/70">Pipeline</p>
@@ -125,9 +135,13 @@ const AdminDashboard = () => {
               <CardTitle>House purse telemetry</CardTitle>
             </CardHeader>
             <CardContent className="mt-6 flex flex-col gap-4 p-0">
-              {mockHouses.map((house) => {
+              {houses.map((house) => {
                 const spent = house.totalPurse - house.remainingPurse;
                 const percent = Math.round((spent / house.totalPurse) * 100);
+                const complianceSnapshot = compliance.find(
+                  (snapshot) => snapshot.houseId === house.id,
+                );
+                const statusLabel = complianceSnapshot?.isCompliant ? "compliant" : "pending";
                 return (
                   <div
                     key={house.id}
@@ -141,7 +155,7 @@ const AdminDashboard = () => {
                         </p>
                       </div>
                       <Badge style={{ backgroundColor: house.colorCode }}>
-                        {house.complianceStatus}
+                        {statusLabel}
                       </Badge>
                     </div>
                     <Progress
@@ -151,6 +165,7 @@ const AdminDashboard = () => {
                   </div>
                 );
               })}
+
             </CardContent>
           </Card>
 
@@ -199,10 +214,7 @@ const AdminDashboard = () => {
                   <div>
                     <p className="font-semibold">{player.name}</p>
                     <p className="text-sm text-white/70">
-                      {
-                        mockHouses.find((house) => house.id === player.houseId)
-                          ?.name
-                      }
+                      {houses.find((house) => house.id === player.houseId)?.name ?? "Unassigned"}
                     </p>
                   </div>
                   <p className="text-lg font-semibold">
@@ -210,6 +222,7 @@ const AdminDashboard = () => {
                   </p>
                 </div>
               ))}
+
             </CardContent>
           </Card>
           <Card className="border-white/10 bg-white/5 p-6 backdrop-blur">
@@ -236,7 +249,8 @@ const AdminDashboard = () => {
               >
                 <Link to="/admin/compliance" className="flex items-center gap-2">
                   Compliance console
-                  <ShieldCheck className="h-4 w-4" />
+                  <ShieldCheck className="h-4 w-4 text-[#FDE68A]" />
+
                 </Link>
               </Button>
               <Button
@@ -246,8 +260,9 @@ const AdminDashboard = () => {
               >
                 <Link to="/admin/import" className="flex items-center gap-2">
                   Import lab
-                  <Users className="h-4 w-4" />
+                  <Users className="h-4 w-4 text-[#FDE68A]" />
                 </Link>
+
               </Button>
             </CardContent>
           </Card>

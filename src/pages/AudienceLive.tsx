@@ -2,14 +2,15 @@ import { Trophy, Volume2, Zap } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { mockHouses, mockPlayers } from "@/data/mock-data";
+import { useAuctionData } from "@/context/AuctionDataContext";
 
 const AudienceLive = () => {
-  const leaderboard = [...mockHouses].sort(
+  const { houses, players } = useAuctionData();
+  const leaderboard = [...houses].sort(
     (a, b) =>
       b.totalPurse - b.remainingPurse - (a.totalPurse - a.remainingPurse),
   );
-  const soldFeed = mockPlayers
+  const soldFeed = players
     .filter((player) => player.status === "sold")
     .slice(0, 6);
 

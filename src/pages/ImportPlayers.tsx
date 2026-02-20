@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { importColumns } from "@/data/mock-data";
 import { showError, showSuccess } from "@/utils/toast";
+import { useAuctionData } from "@/context/AuctionDataContext";
 
 interface ParsedPlayerRow {
   name: string;
@@ -103,6 +104,7 @@ const ImportPlayers = () => {
   const [records, setRecords] = useState<ParsedPlayerRow[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [lastValidatedAt, setLastValidatedAt] = useState<string | null>(null);
+  const { applyImportedPlayers } = useAuctionData();
 
   const handleTemplateDownload = () => {
     showSuccess("Template download started.");
@@ -143,9 +145,20 @@ const ImportPlayers = () => {
       return;
     }
 
+    applyImportedPlayers(
+      records.map((row) => ({
+        name: row.name,
+        gender: row.gender as "male" | "female",
+        basePrice: row.basePrice,
+        playsBadminton: row.playsBadminton,
+        playsCricket: row.playsCricket,
+        playsFootball: row.playsFootball,
+      })),
+    );
+
     const validatedAt = new Date().toLocaleTimeString();
     setLastValidatedAt(validatedAt);
-    showSuccess(`Validated ${records.length} players at ${validatedAt}.`);
+    showSuccess(`Validated ${records.length} players at ${validatedAt}. Data live across modules.`);
   };
 
   return (
