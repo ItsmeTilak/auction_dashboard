@@ -60,9 +60,10 @@ const AdminDashboard = () => {
               <Button
                 variant="secondary"
                 size="lg"
-                className="gap-2 rounded-full border-white/30 bg:white/10 text-white hover:bg-white/20"
+                className="gap-2 rounded-full border-white/30 bg-white/10 text-white hover:bg-white/20"
                 onClick={handleUndo}
               >
+
                 <Undo2 className="h-4 w-4" />
                 Prep undo
               </Button>
@@ -119,13 +120,9 @@ const AdminDashboard = () => {
               <CardTitle className="text-3xl">{activePipeline.length} queued</CardTitle>
             </CardHeader>
             <CardContent className="mt-4 space-y-2 p-0 text-white/70">
-              Accelerated:{" "}
-              {
-                activePipeline.filter(
-                  (player) => player.status === "accelerated",
-                ).length
-              }
+              Accelerated: {activePipeline.filter((player) => player.status === "accelerated").length}
             </CardContent>
+
           </Card>
         </section>
 
@@ -154,9 +151,10 @@ const AdminDashboard = () => {
                           ₹{(house.remainingPurse / 1000).toFixed(0)}K remaining
                         </p>
                       </div>
-                      <Badge style={{ backgroundColor: house.colorCode }}>
+                      <Badge className="bg-white/20 px-4 text-[#0F172A]" style={{ borderColor: house.colorCode, color: house.colorCode }}>
                         {statusLabel}
                       </Badge>
+
                     </div>
                     <Progress
                       value={percent}
@@ -189,11 +187,12 @@ const AdminDashboard = () => {
                     className={`rounded-full ${
                       player.status === "accelerated"
                         ? "bg-[#FDE68A] text-[#92400E]"
-                        : "bg_white/15 text-white"
+                        : "bg-white/15 text-white"
                     }`}
                   >
                     {player.status}
                   </Badge>
+
                 </div>
               ))}
             </CardContent>
@@ -245,8 +244,9 @@ const AdminDashboard = () => {
               <Button
                 asChild
                 variant="ghost"
-                className="w-full rounded-3xl text-white hover:bg_white/10"
+                className="w-full rounded-3xl text-white hover:bg-white/10"
               >
+
                 <Link to="/admin/compliance" className="flex items-center gap-2">
                   Compliance console
                   <ShieldCheck className="h-4 w-4 text-[#FDE68A]" />
@@ -256,8 +256,9 @@ const AdminDashboard = () => {
               <Button
                 asChild
                 variant="ghost"
-                className="w-full rounded-3cls text-white hover:bg-white/10"
+                className="w-full rounded-3xl text-white hover:bg-white/10"
               >
+
                 <Link to="/admin/import" className="flex items-center gap-2">
                   Import lab
                   <Users className="h-4 w-4 text-[#FDE68A]" />

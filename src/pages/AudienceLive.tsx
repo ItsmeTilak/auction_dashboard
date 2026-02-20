@@ -87,9 +87,9 @@ const AudienceLive = () => {
                     <p className="text-sm text-[#475467]">
                       Captured by{" "}
                       {
-                        mockHouses.find((house) => house.id === player.houseId)
-                          ?.name
+                        houses.find((house) => house.id === player.houseId)?.name ?? "Unassigned"
                       }
+
                     </p>
                   </div>
                   <p className="text-xl font-semibold text-[#F97316]">

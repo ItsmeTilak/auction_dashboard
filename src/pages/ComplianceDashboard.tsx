@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { mockCompliance, mockHouses } from "@/data/mock-data";
+import { useAuctionData } from "@/context/AuctionDataContext";
 
 const badgeTone: Record<"compliant" | "warning" | "critical", string> = {
   compliant: "bg-emerald-100 text-emerald-800",
@@ -10,7 +10,9 @@ const badgeTone: Record<"compliant" | "warning" | "critical", string> = {
 };
 
 const ComplianceDashboard = () => {
+  const { houses, compliance } = useAuctionData();
   return (
+
     <div className="min-h-screen bg-[#F5F6FB] text-[#0F172A]">
       <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-12">
         <header className="space-y-3">
@@ -27,8 +29,9 @@ const ComplianceDashboard = () => {
         </header>
 
         <section className="grid gap-6 md:grid-cols-2">
-          {mockCompliance.map((snapshot) => {
-            const house = mockHouses.find((candidate) => candidate.id === snapshot.houseId);
+          {compliance.map((snapshot) => {
+            const house = houses.find((candidate) => candidate.id === snapshot.houseId);
+
             const tone =
               house?.complianceStatus === "critical"
                 ? badgeTone.critical
@@ -100,7 +103,8 @@ const ComplianceDashboard = () => {
               <CardTitle className="text-2xl">Penalty ledger</CardTitle>
             </CardHeader>
             <CardContent className="mt-5 flex flex-col gap-4 p-0">
-              {mockHouses.map((house) => (
+              {houses.map((house) => (
+
                 <div
                   key={house.id}
                   className="flex items-center justify-between rounded-3xl bg-[#F8FAFC] px-4 py-3"
