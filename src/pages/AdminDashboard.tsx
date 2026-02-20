@@ -10,7 +10,7 @@ import { useAuctionData } from "@/context/AuctionDataContext";
 import { showSuccess } from "@/utils/toast";
 
 const AdminDashboard = () => {
-  const { houses, players, compliance, sellPlayer } = useAuctionData();
+  const { houses, players, compliance } = useAuctionData();
   const [isQuickSellOpen, setQuickSellOpen] = useState(false);
 
   const soldPlayers = players.filter((player) => player.status === "sold");
@@ -36,35 +36,17 @@ const AdminDashboard = () => {
     showSuccess("Strategy brief opened in your notes.");
   const handleQuickSellClick = () => setQuickSellOpen(true);
 
-  const handleConfirmSale = ({
-    playerId,
-    houseId,
-    soldPrice,
-  }: {
-    playerId: string;
-    houseId: string;
-    soldPrice: number;
-  }) => {
-    sellPlayer(playerId, houseId, soldPrice);
-    const playerName = players.find((player) => player.id === playerId)?.name ?? "Player";
-    const houseName = houses.find((house) => house.id === houseId)?.name ?? "House";
-    showSuccess(
-      `${playerName} sold to ${houseName} for ₹${soldPrice.toLocaleString()}.`,
-    );
-    setQuickSellOpen(false);
-  };
-
   return (
-    <div className="min-h-screen bg-[#050914] text-[#F8FAFC]">
+    <div className="min-h-screen bg-[#020617] text-white">
       <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-10">
         <header className="space-y-4">
-          <Badge className="rounded-full bg-[#172554] text-[#FDE68A]">
+          <Badge className="rounded-full border border-white/15 bg-white/10 text-amber-200">
             Admin cockpit
           </Badge>
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h1 className="text-4xl font-semibold">Command the auction</h1>
-              <p className="text-[#CBD5F5]">
+              <h1 className="text-4xl font-semibold text-white">Command the auction</h1>
+              <p className="text-slate-200">
                 Purse health, player velocity, and compliance prompts in one canvas.
               </p>
             </div>
@@ -80,7 +62,7 @@ const AdminDashboard = () => {
               <Button
                 variant="secondary"
                 size="lg"
-                className="gap-2 rounded-full border-white/30 bg-white/10 text-[#F8FAFC] hover:bg-white/20"
+                className="gap-2 rounded-full border-white/30 bg-white/10 text-white hover:bg-white/20"
                 onClick={handleUndo}
               >
                 <Undo2 className="h-4 w-4" />
@@ -89,7 +71,7 @@ const AdminDashboard = () => {
               <Button
                 asChild
                 variant="ghost"
-                className="rounded-full text-[#E2E8F0] hover:bg-white/10"
+                className="rounded-full text-slate-200 hover:bg-white/10"
               >
                 <Link to="/live" className="flex items-center gap-2">
                   Open live board
@@ -101,22 +83,24 @@ const AdminDashboard = () => {
         </header>
 
         <section className="grid gap-6 md:grid-cols-3">
-          <Card className="border-white/10 bg-white/5 p-6 backdrop-blur">
+          <Card className="border border-white/10 bg-[#0B1220]/90 p-6 shadow-lg shadow-black/30">
             <CardHeader className="p-0">
-              <p className="text-sm text-[#CBD5F5]">Spend captured</p>
+              <p className="text-sm text-slate-300">Spend captured</p>
               <CardTitle className="text-3xl text-white">₹{spend.toFixed(0)}K</CardTitle>
             </CardHeader>
             <CardContent className="mt-4 space-y-2 p-0">
               <Progress value={progress} className="h-2 bg-white/20" />
-              <p className="text-sm text-[#A5B4FC]">{progress}% of purse allocated</p>
+              <p className="text-sm text-slate-300">{progress}% of purse allocated</p>
             </CardContent>
           </Card>
-          <Card className="border-white/10 bg-white/5 p-6 backdrop-blur">
+          <Card className="border border-white/10 bg-[#0B1220]/90 p-6 shadow-lg shadow-black/30">
             <CardHeader className="p-0">
-              <p className="text-sm text-[#CBD5F5]">Compliance watch</p>
-              <CardTitle className="text-3xl text-white">{complianceFlags.length} flags</CardTitle>
+              <p className="text-sm text-slate-300">Compliance watch</p>
+              <CardTitle className="text-3xl text-white">
+                {complianceFlags.length} flags
+              </CardTitle>
             </CardHeader>
-            <CardContent className="mt-4 space-y-2 p-0 text-[#E2E8F0]">
+            <CardContent className="mt-4 space-y-2 p-0 text-slate-200">
               {compliance.slice(0, 3).map((snapshot) => {
                 const houseName =
                   houses.find((house) => house.id === snapshot.houseId)?.name ?? "House";
@@ -129,19 +113,21 @@ const AdminDashboard = () => {
               })}
             </CardContent>
           </Card>
-          <Card className="border-white/10 bg-white/5 p-6 backdrop-blur">
+          <Card className="border border-white/10 bg-[#0B1220]/90 p-6 shadow-lg shadow-black/30">
             <CardHeader className="p-0">
-              <p className="text-sm text-[#CBD5F5]">Pipeline</p>
-              <CardTitle className="text-3xl text-white">{activePipeline.length} queued</CardTitle>
+              <p className="text-sm text-slate-300">Pipeline</p>
+              <CardTitle className="text-3xl text-white">
+                {activePipeline.length} queued
+              </CardTitle>
             </CardHeader>
-            <CardContent className="mt-4 space-y-2 p-0 text-[#E2E8F0]">
+            <CardContent className="mt-4 space-y-2 p-0 text-slate-200">
               Accelerated: {acceleratedCount}
             </CardContent>
           </Card>
         </section>
 
         <section className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-          <Card className="border-white/10 bg-white/5 p-6 backdrop-blur">
+          <Card className="border border-white/10 bg-[#0B1220]/90 p-6 shadow-lg shadow-black/30">
             <CardHeader className="p-0">
               <CardTitle className="text-white">House purse telemetry</CardTitle>
             </CardHeader>
@@ -169,7 +155,7 @@ const AdminDashboard = () => {
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="text-lg font-semibold text-white">{house.name}</p>
-                        <p className="text-sm text-[#94A3B8]">
+                        <p className="text-sm text-slate-300">
                           ₹{(house.remainingPurse / 1000).toFixed(0)}K remaining
                         </p>
                       </div>
@@ -187,7 +173,7 @@ const AdminDashboard = () => {
             </CardContent>
           </Card>
 
-          <Card className="border-white/10 bg-white/5 p-6 backdrop-blur">
+          <Card className="border border-white/10 bg-[#0B1220]/90 p-6 shadow-lg shadow-black/30">
             <CardHeader className="p-0">
               <CardTitle className="text-white">Player pipeline</CardTitle>
             </CardHeader>
@@ -199,7 +185,7 @@ const AdminDashboard = () => {
                 >
                   <div>
                     <p className="font-semibold text-white">{player.name}</p>
-                    <p className="text-sm text-[#94A3B8]">
+                    <p className="text-sm text-slate-300">
                       Base ₹{player.basePrice.toLocaleString()}
                     </p>
                   </div>
@@ -219,7 +205,7 @@ const AdminDashboard = () => {
         </section>
 
         <section className="grid gap-6 md:grid-cols-2">
-          <Card className="border-white/10 bg-white/5 p-6 backdrop-blur">
+          <Card className="border border-white/10 bg-[#0B1220]/90 p-6 shadow-lg shadow-black/30">
             <CardHeader className="p-0">
               <CardTitle className="text-white">Recent deals</CardTitle>
             </CardHeader>
@@ -231,7 +217,7 @@ const AdminDashboard = () => {
                 >
                   <div>
                     <p className="font-semibold text-white">{player.name}</p>
-                    <p className="text-sm text-[#94A3B8]">
+                    <p className="text-sm text-slate-300">
                       {houses.find((house) => house.id === player.houseId)?.name ??
                         "Unassigned"}
                     </p>
@@ -243,7 +229,7 @@ const AdminDashboard = () => {
               ))}
             </CardContent>
           </Card>
-          <Card className="border-white/10 bg-white/5 p-6 backdrop-blur">
+          <Card className="border border-white/10 bg-[#0B1220]/90 p-6 shadow-lg shadow-black/30">
             <CardHeader className="p-0">
               <CardTitle className="text-white">Action shortcuts</CardTitle>
             </CardHeader>
@@ -285,13 +271,7 @@ const AdminDashboard = () => {
         </section>
       </div>
 
-      <QuickSellDialog
-        open={isQuickSellOpen}
-        onOpenChange={setQuickSellOpen}
-        players={players}
-        houses={houses}
-        onConfirm={handleConfirmSale}
-      />
+      <QuickSellDialog open={isQuickSellOpen} onOpenChange={setQuickSellOpen} />
     </div>
   );
 };
