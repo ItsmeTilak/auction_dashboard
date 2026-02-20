@@ -15,6 +15,8 @@ export interface Player {
   playsBadminton: boolean;
   playsCricket: boolean;
   playsFootball: boolean;
+  selfAbility?: string | null;
+  photoUrl?: string | null;
 }
 
 export interface House {
@@ -27,6 +29,11 @@ export interface House {
   penaltyPoints: number;
   playerCount?: number;
   complianceStatus?: "compliant" | "warning" | "critical";
+}
+
+export interface PlayerStage {
+  playerId: string;
+  startedAt: string;
 }
 
 export interface AuctionTransaction {

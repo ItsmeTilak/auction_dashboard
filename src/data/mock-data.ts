@@ -35,4 +35,16 @@ export const importColumns = [
     description: "TRUE/FALSE flag for football participation",
     sample: "TRUE",
   },
+  {
+    key: "self_ability",
+    label: "Self Ability",
+    description: "Short headline that the player uses to describe their edge",
+    sample: "Playmaker with calm finishes",
+  },
+  {
+    key: "picture_url",
+    label: "Picture URL",
+    description: "Optional remote image (PNG/JPG/WEBP) for the stage spotlight",
+    sample: "https://images.unsplash.com/photo-1546519638-68e109498ffc",
+  },
 ];

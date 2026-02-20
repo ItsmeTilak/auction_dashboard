@@ -14,6 +14,8 @@ interface ParsedPlayerRow {
   playsBadminton: boolean;
   playsCricket: boolean;
   playsFootball: boolean;
+  selfAbility: string;
+  photoUrl?: string;
 }
 
 interface ParseResult {
@@ -28,12 +30,17 @@ const REQUIRED_HEADERS = [
   "plays_badminton",
   "plays_cricket",
   "plays_football",
+  "self_ability",
+  "picture_url",
 ];
 
 const normalizeBoolean = (value: string) => {
   const normalized = value.trim().toLowerCase();
   return ["yes", "true", "1"].includes(normalized);
 };
+
+const sanitizeHeader = (header: string) =>
+  header.trim().toLowerCase().replace(/\s+/g, "_");
 
 const parseCsv = (text: string): ParseResult => {
   const sanitized = text.replace(/\r/g, "").trim();
@@ -49,7 +56,7 @@ const parseCsv = (text: string): ParseResult => {
   const [headerLine, ...dataLines] = lines;
   const headers = headerLine
     .split(",")
-    .map((header) => header.trim().toLowerCase());
+    .map(sanitizeHeader);
 
   const missing = REQUIRED_HEADERS.filter(
     (requiredHeader) => !headers.includes(requiredHeader),
@@ -62,7 +69,7 @@ const parseCsv = (text: string): ParseResult => {
 
   const rows: ParsedPlayerRow[] = [];
   dataLines.forEach((line, index) => {
-    const rowNumber = index + 2; // header is row 1
+    const rowNumber = index + 2;
     const values = line.split(",").map((value) => value.trim());
 
     if (values.filter((value) => value.length > 0).length === 0) {
@@ -86,6 +93,12 @@ const parseCsv = (text: string): ParseResult => {
       return;
     }
 
+    const selfAbility = getValue("self_ability");
+    if (!selfAbility) {
+      errors.push(`Row ${rowNumber} is missing a self ability description.`);
+      return;
+    }
+
     rows.push({
       name: getValue("name"),
       gender: getValue("gender"),
@@ -93,6 +106,8 @@ const parseCsv = (text: string): ParseResult => {
       playsBadminton: normalizeBoolean(getValue("plays_badminton")),
       playsCricket: normalizeBoolean(getValue("plays_cricket")),
       playsFootball: normalizeBoolean(getValue("plays_football")),
+      selfAbility,
+      photoUrl: getValue("picture_url") || undefined,
     });
   });
 
@@ -139,7 +154,7 @@ const ImportPlayers = () => {
     if (!records.length) {
       showError("No player rows detected in the file.");
       return;
-    }
+       }
     if (validationErrors.length) {
       showError("Resolve the validation errors before uploading.");
       return;
@@ -153,6 +168,8 @@ const ImportPlayers = () => {
         playsBadminton: row.playsBadminton,
         playsCricket: row.playsCricket,
         playsFootball: row.playsFootball,
+        selfAbility: row.selfAbility,
+        photoUrl: row.photoUrl,
       })),
     );
 
@@ -328,6 +345,12 @@ const ImportPlayers = () => {
                           <th className="px-3 py-2 text-left font-semibold">
                             Football
                           </th>
+                          <th className="px-3 py-2 text-left font-semibold">
+                            Self Ability
+                          </th>
+                          <th className="px-3 py-2 text-left font-semibold">
+                            Picture
+                          </th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-rose-50">
@@ -344,6 +367,10 @@ const ImportPlayers = () => {
                             </td>
                             <td className="px-3 py-2">
                               {row.playsFootball ? "Yes" : "No"}
+                            </td>
+                            <td className="px-3 py-2">{row.selfAbility}</td>
+                            <td className="px-3 py-2">
+                              {row.photoUrl ? "Provided" : "—"}
                             </td>
                           </tr>
                         ))}
@@ -368,7 +395,7 @@ const ImportPlayers = () => {
           <CardContent className="mt-4 space-y-2 p-0 text-[#475467]">
             <p>• Use CSV UTF-8 encoding with comma separators.</p>
             <p>• Keep column headers exactly as shown in the guide above.</p>
-            <p>• Flag captain candidates with TRUE to trigger rule reminders.</p>
+            <p>• Populate “Self Ability” for the stage spotlight; picture URLs are optional.</p>
             <p>• Upload limit: 1,000 players per file.</p>
           </CardContent>
         </Card>

@@ -2,10 +2,18 @@ import { Trophy, Volume2, Zap } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import { StagePlayerDisplay } from "@/components/stage-player-display";
+import { HouseRosterCard } from "@/components/house-roster-card";
 import { useAuctionData } from "@/context/AuctionDataContext";
 
 const AudienceLive = () => {
-  const { houses, players } = useAuctionData();
+  const { houses, players, stagePlayerId } = useAuctionData();
+  const stagePlayer =
+    stagePlayerId ? players.find((player) => player.id === stagePlayerId) ?? null : null;
+  const stageHouse = stagePlayer
+    ? houses.find((house) => house.id === stagePlayer.houseId)?.name
+    : undefined;
+
   const leaderboard = [...houses].sort(
     (a, b) =>
       b.totalPurse - b.remainingPurse - (a.totalPurse - a.remainingPurse),
@@ -13,6 +21,12 @@ const AudienceLive = () => {
   const soldFeed = players
     .filter((player) => player.status === "sold")
     .slice(0, 6);
+  const houseRosters = houses.map((house) => ({
+    house,
+    roster: players.filter(
+      (player) => player.status === "sold" && player.houseId === house.id,
+    ),
+  }));
 
   return (
     <div className="min-h-screen bg-[#E0F2FE] text-[#0F172A]">
@@ -34,6 +48,10 @@ const AudienceLive = () => {
             </div>
           </div>
         </header>
+
+        <section>
+          <StagePlayerDisplay player={stagePlayer} houseName={stageHouse} />
+        </section>
 
         <section className="grid gap-6 md:grid-cols-2">
           {leaderboard.slice(0, 4).map((house, index) => {
@@ -89,7 +107,6 @@ const AudienceLive = () => {
                       {
                         houses.find((house) => house.id === player.houseId)?.name ?? "Unassigned"
                       }
-
                     </p>
                   </div>
                   <p className="text-xl font-semibold text-[#F97316]">
@@ -106,8 +123,12 @@ const AudienceLive = () => {
             <CardContent className="mt-5 space-y-4 p-0">
               <div className="rounded-3xl bg-white/10 p-4">
                 <p className="text-sm text-white/60">Next reveal</p>
-                <p className="text-xl font-semibold">Sara George enters stage</p>
-                <p className="text-sm text-white/60">Accelerated round</p>
+                <p className="text-xl font-semibold">
+                  {stagePlayer?.name ?? "Waiting on admin"}
+                </p>
+                <p className="text-sm text-white/60">
+                  {stagePlayer ? "Live on stage now" : "Admin selects from cockpit"}
+                </p>
               </div>
               <div className="rounded-3xl bg-white/10 p-4">
                 <p className="text-sm text-white/60">Chant cue</p>
@@ -130,6 +151,12 @@ const AudienceLive = () => {
               </div>
             </CardContent>
           </Card>
+        </section>
+
+        <section className="grid gap-6 md:grid-cols-2">
+          {houseRosters.map(({ house, roster }) => (
+            <HouseRosterCard key={house.id} house={house} players={roster} />
+          ))}
         </section>
       </div>
     </div>

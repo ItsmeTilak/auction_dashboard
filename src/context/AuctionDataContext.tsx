@@ -20,6 +20,7 @@ import {
 const PLAYER_STORAGE_KEY = "auction_players";
 const HOUSE_STORAGE_KEY = "auction_houses";
 const SALE_HISTORY_STORAGE_KEY = "auction_sales";
+const STAGE_PLAYER_STORAGE_KEY = "auction_stage_player";
 
 const DEFAULT_HOUSES: House[] = [
   {
@@ -73,12 +74,17 @@ export interface ImportedPlayerInput {
   playsBadminton: boolean;
   playsCricket: boolean;
   playsFootball: boolean;
+  selfAbility: string;
+  photoUrl?: string;
 }
 
 interface AuctionDataContextValue {
   players: Player[];
   houses: House[];
   compliance: ComplianceSnapshot[];
+  stagePlayerId: string | null;
+  stagePlayer: Player | null;
+  setStagePlayer: (playerId: string | null) => void;
   applyImportedPlayers: (rows: ImportedPlayerInput[]) => void;
   sellPlayer: (playerId: string, houseId: string, soldPrice: number) => void;
   undoLastSale: () => boolean;
@@ -92,6 +98,7 @@ export const AuctionDataProvider = ({ children }: { children: ReactNode }) => {
   const [players, setPlayers] = useState<Player[]>([]);
   const [houses, setHouses] = useState<House[]>(() => cloneDefaultHouses());
   const [saleHistory, setSaleHistory] = useState<SaleRecord[]>([]);
+  const [stagePlayerId, setStagePlayerId] = useState<string | null>(null);
 
   useEffect(() => {
     try {
@@ -127,6 +134,17 @@ export const AuctionDataProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   useEffect(() => {
+    try {
+      const cachedStage = localStorage.getItem(STAGE_PLAYER_STORAGE_KEY);
+      if (cachedStage) {
+        setStagePlayerId(cachedStage);
+      }
+    } catch (error) {
+      console.warn("Failed to parse cached stage player", error);
+    }
+  }, []);
+
+  useEffect(() => {
     localStorage.setItem(PLAYER_STORAGE_KEY, JSON.stringify(players));
   }, [players]);
 
@@ -137,6 +155,26 @@ export const AuctionDataProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     localStorage.setItem(SALE_HISTORY_STORAGE_KEY, JSON.stringify(saleHistory));
   }, [saleHistory]);
+
+  useEffect(() => {
+    if (stagePlayerId) {
+      localStorage.setItem(STAGE_PLAYER_STORAGE_KEY, stagePlayerId);
+    } else {
+      localStorage.removeItem(STAGE_PLAYER_STORAGE_KEY);
+    }
+  }, [stagePlayerId]);
+
+  useEffect(() => {
+    if (!stagePlayerId) return;
+    if (!players.some((player) => player.id === stagePlayerId)) {
+      setStagePlayerId(null);
+    }
+  }, [players, stagePlayerId]);
+
+  const stagePlayer = useMemo(
+    () => players.find((player) => player.id === stagePlayerId) ?? null,
+    [players, stagePlayerId],
+  );
 
   const compliance = useMemo(() => {
     return houses.map((house) => {
@@ -172,12 +210,16 @@ export const AuctionDataProvider = ({ children }: { children: ReactNode }) => {
       playsBadminton: row.playsBadminton,
       playsCricket: row.playsCricket,
       playsFootball: row.playsFootball,
+      selfAbility: row.selfAbility,
+      photoUrl: row.photoUrl ?? null,
     }));
 
     setPlayers(mapped);
     setHouses(cloneDefaultHouses());
     setSaleHistory([]);
+    setStagePlayerId(null);
     localStorage.removeItem(SALE_HISTORY_STORAGE_KEY);
+    localStorage.removeItem(STAGE_PLAYER_STORAGE_KEY);
   };
 
   const sellPlayer = (playerId: string, houseId: string, soldPrice: number) => {
@@ -267,7 +309,9 @@ export const AuctionDataProvider = ({ children }: { children: ReactNode }) => {
     );
     setHouses(cloneDefaultHouses());
     setSaleHistory([]);
+    setStagePlayerId(null);
     localStorage.removeItem(SALE_HISTORY_STORAGE_KEY);
+    localStorage.removeItem(STAGE_PLAYER_STORAGE_KEY);
   };
 
   return (
@@ -276,6 +320,9 @@ export const AuctionDataProvider = ({ children }: { children: ReactNode }) => {
         players,
         houses,
         compliance,
+        stagePlayerId,
+        stagePlayer,
+        setStagePlayer: setStagePlayerId,
         applyImportedPlayers,
         sellPlayer,
         undoLastSale,

@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { QuickSellDialog } from "@/components/QuickSellDialog";
+import { StageControlCard } from "@/components/stage-control-card";
 import { useAuctionData } from "@/context/AuctionDataContext";
 import { showError, showSuccess } from "@/utils/toast";
 
@@ -21,6 +22,8 @@ const AdminDashboard = () => {
     houses,
     players,
     compliance,
+    stagePlayerId,
+    setStagePlayer,
     sellPlayer,
     undoLastSale,
     canUndoSale,
@@ -52,6 +55,15 @@ const AdminDashboard = () => {
     } else {
       showError("No sales to undo yet.");
     }
+  };
+
+  const handleStageSelect = (playerId: string | null) => {
+    setStagePlayer(playerId);
+    const playerName =
+      players.find((player) => player.id === playerId)?.name ?? "Stage cleared";
+    showSuccess(
+      playerId ? `${playerName} is live on the arena stage.` : "Stage cleared."
+    );
   };
 
   const handleStrategy = () =>
@@ -89,7 +101,7 @@ const AdminDashboard = () => {
           <Badge className="rounded-full border border-white/15 bg-white/10 text-amber-200">
             Admin cockpit
           </Badge>
-          <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className "flex flex-wrap items-center justify-between gap-4">
             <div>
               <h1 className="text-4xl font-semibold text-white">Command the auction</h1>
               <p className="text-slate-200">
@@ -269,7 +281,7 @@ const AdminDashboard = () => {
           </Card>
         </section>
 
-        <section className="grid gap-6 md:grid-cols-2">
+        <section className="grid gap-6 lg:grid-cols-3">
           <Card className="border border-white/10 bg-[#0B1220]/90 p-6 shadow-lg shadow-black/30">
             <CardHeader className="p-0">
               <CardTitle className="text-white">Recent deals</CardTitle>
@@ -294,6 +306,7 @@ const AdminDashboard = () => {
               ))}
             </CardContent>
           </Card>
+
           <Card className="border border-white/10 bg-[#0B1220]/90 p-6 shadow-lg shadow-black/30">
             <CardHeader className="p-0">
               <CardTitle className="text-white">Action shortcuts</CardTitle>
@@ -333,6 +346,12 @@ const AdminDashboard = () => {
               </Button>
             </CardContent>
           </Card>
+
+          <StageControlCard
+            players={players}
+            selectedPlayerId={stagePlayerId}
+            onSelect={handleStageSelect}
+          />
         </section>
       </div>
 
