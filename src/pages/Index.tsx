@@ -5,15 +5,18 @@ import { MadeWithDyad } from "@/components/made-with-dyad";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
 import { useAuctionData } from "@/context/AuctionDataContext";
 
 const Index = () => {
-  const { houses, players } = useAuctionData();
+  const { houses, players, compliance } = useAuctionData();
   const spend =
-    houses.reduce((sum, house) => sum + (house.totalPurse - house.remainingPurse), 0) /
-    100000;
-  const compliantCount = houses.filter((house) => house.complianceStatus === "compliant").length;
+    houses.reduce(
+      (sum, house) => sum + (house.totalPurse - house.remainingPurse),
+      0,
+    ) / 100000;
+  const complianceTotal = compliance.length || houses.length || 1;
+  const compliantCount = compliance.filter((snapshot) => snapshot.isCompliant).length;
+  const alerts = complianceTotal - compliantCount;
   const upcoming = players.filter((player) => player.status !== "sold");
 
   const modules = [
@@ -53,10 +56,10 @@ const Index = () => {
 
   const heroStats = [
     { label: "Spend tracked", value: `₹${spend.toFixed(1)}L` },
-    { label: "Houses registered", value: mockHouses.length },
+    { label: "Houses registered", value: houses.length },
     {
       label: "Compliance clear",
-      value: `${compliantCount} / ${mockHouses.length}`,
+      value: `${compliantCount} / ${complianceTotal}`,
     },
   ];
 
@@ -231,7 +234,6 @@ const Index = () => {
                 <p className="text-xl font-semibold text-white">
                   Emerald United edges a 6-way bidding war for Vaishnavi.
                 </p>
-  
               </div>
               <div>
                 <p className="text-sm text-white/60">Next cue</p>
@@ -242,12 +244,7 @@ const Index = () => {
               <div>
                 <p className="text-sm text-white/60">Compliance watch</p>
                 <p className="text-xl font-semibold">
-                  {
-                    mockHouses.filter(
-                      (house) => house.complianceStatus !== "compliant",
-                    ).length
-                  }{" "}
-                  houses need roster updates before matchday.
+                  {alerts} houses need roster updates before matchday.
                 </p>
               </div>
             </CardContent>

@@ -11,21 +11,17 @@ const AdminDashboard = () => {
   const { houses, players, compliance } = useAuctionData();
   const soldPlayers = players.filter((player) => player.status === "sold");
   const activePipeline = players.filter((player) => player.status !== "sold");
-  const spend =
-    soldPlayers.reduce(
-      (sum, player) => sum + (player.soldPrice ?? 0),
-      0,
-    ) / 1000;
-  const progress = Math.min(
-    100,
-    houses.length === 0
-      ? 0
-      : Math.round(
-          (soldPlayers.reduce((sum, player) => sum + (player.soldPrice ?? 0), 0) /
-            houses.reduce((sum, house) => sum + house.totalPurse, 0)) *
-            100,
-        ),
+  const totalPurse = houses.reduce((sum, house) => sum + house.totalPurse, 0);
+  const allocated = soldPlayers.reduce(
+    (sum, player) => sum + (player.soldPrice ?? 0),
+    0,
   );
+  const spend = allocated / 1000;
+  const progress =
+    totalPurse === 0
+      ? 0
+      : Math.min(100, Math.round((allocated / totalPurse) * 100));
+  const complianceFlags = compliance.filter((snapshot) => !snapshot.isCompliant);
 
   const handleSell = () =>
     showSuccess("Manual sell recorded. Broadcast syncing.");
@@ -34,11 +30,15 @@ const AdminDashboard = () => {
   const handleStrategy = () =>
     showSuccess("Strategy brief opened in your notes.");
 
+  const acceleratedCount = activePipeline.filter(
+    (player) => player.status === "accelerated",
+  ).length;
+
   return (
     <div className="min-h-screen bg-[#0F172A] text-white">
       <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-10">
         <header className="space-y-4">
-          <Badge className="rounded-full bg-white/10 text-white/80">
+          <Badge className="rounded-full bg-white/10 text-[#FDE68A]">
             Admin cockpit
           </Badge>
           <div className="flex flex-wrap items-center justify-between gap-4">
@@ -63,7 +63,6 @@ const AdminDashboard = () => {
                 className="gap-2 rounded-full border-white/30 bg-white/10 text-white hover:bg-white/20"
                 onClick={handleUndo}
               >
-
                 <Undo2 className="h-4 w-4" />
                 Prep undo
               </Button>
@@ -95,34 +94,29 @@ const AdminDashboard = () => {
           <Card className="border-white/10 bg-white/5 p-6 backdrop-blur">
             <CardHeader className="p-0">
               <p className="text-sm text-white/70">Compliance watch</p>
-              <CardTitle className="text-3xl">
-                {
-                  compliance.filter((snapshot) => !snapshot.isCompliant).length
-                } flags
-              </CardTitle>
+              <CardTitle className="text-3xl">{complianceFlags.length} flags</CardTitle>
             </CardHeader>
             <CardContent className="mt-4 space-y-2 p-0 text-white/70">
-              {compliance.slice(0, 3).map((snapshot) => (
-                <p key={snapshot.houseId}>
-                  {
-                    houses.find((house) => house.id === snapshot.houseId)?.name ??
-                    "House"
-                  } —{" "}
-                  {snapshot.complianceIssues.length === 0 ? "clear" : "action needed"}
-                </p>
-              ))}
+              {compliance.slice(0, 3).map((snapshot) => {
+                const houseName =
+                  houses.find((house) => house.id === snapshot.houseId)?.name ?? "House";
+                return (
+                  <p key={snapshot.houseId}>
+                    {houseName} —{" "}
+                    {snapshot.complianceIssues.length === 0 ? "clear" : "action needed"}
+                  </p>
+                );
+              })}
             </CardContent>
           </Card>
-
           <Card className="border-white/10 bg-white/5 p-6 backdrop-blur">
             <CardHeader className="p-0">
               <p className="text-sm text-white/70">Pipeline</p>
               <CardTitle className="text-3xl">{activePipeline.length} queued</CardTitle>
             </CardHeader>
             <CardContent className="mt-4 space-y-2 p-0 text-white/70">
-              Accelerated: {activePipeline.filter((player) => player.status === "accelerated").length}
+              Accelerated: {acceleratedCount}
             </CardContent>
-
           </Card>
         </section>
 
@@ -135,10 +129,16 @@ const AdminDashboard = () => {
               {houses.map((house) => {
                 const spent = house.totalPurse - house.remainingPurse;
                 const percent = Math.round((spent / house.totalPurse) * 100);
-                const complianceSnapshot = compliance.find(
-                  (snapshot) => snapshot.houseId === house.id,
+                const snapshot = compliance.find(
+                  (entry) => entry.houseId === house.id,
                 );
-                const statusLabel = complianceSnapshot?.isCompliant ? "compliant" : "pending";
+                const status = house.complianceStatus ?? (snapshot?.isCompliant ? "compliant" : "warning");
+                const badgeTone =
+                  status === "critical"
+                    ? "bg-rose-200 text-rose-900"
+                    : status === "warning"
+                    ? "bg-amber-100 text-amber-900"
+                    : "bg-emerald-100 text-emerald-900";
                 return (
                   <div
                     key={house.id}
@@ -151,10 +151,9 @@ const AdminDashboard = () => {
                           ₹{(house.remainingPurse / 1000).toFixed(0)}K remaining
                         </p>
                       </div>
-                      <Badge className="bg-white/20 px-4 text-[#0F172A]" style={{ borderColor: house.colorCode, color: house.colorCode }}>
-                        {statusLabel}
+                      <Badge className={`${badgeTone} rounded-full px-4`}>
+                        {status}
                       </Badge>
-
                     </div>
                     <Progress
                       value={percent}
@@ -163,7 +162,6 @@ const AdminDashboard = () => {
                   </div>
                 );
               })}
-
             </CardContent>
           </Card>
 
@@ -192,7 +190,6 @@ const AdminDashboard = () => {
                   >
                     {player.status}
                   </Badge>
-
                 </div>
               ))}
             </CardContent>
@@ -213,7 +210,8 @@ const AdminDashboard = () => {
                   <div>
                     <p className="font-semibold">{player.name}</p>
                     <p className="text-sm text-white/70">
-                      {houses.find((house) => house.id === player.houseId)?.name ?? "Unassigned"}
+                      {houses.find((house) => house.id === player.houseId)?.name ??
+                        "Unassigned"}
                     </p>
                   </div>
                   <p className="text-lg font-semibold">
@@ -221,7 +219,6 @@ const AdminDashboard = () => {
                   </p>
                 </div>
               ))}
-
             </CardContent>
           </Card>
           <Card className="border-white/10 bg-white/5 p-6 backdrop-blur">
@@ -246,11 +243,9 @@ const AdminDashboard = () => {
                 variant="ghost"
                 className="w-full rounded-3xl text-white hover:bg-white/10"
               >
-
                 <Link to="/admin/compliance" className="flex items-center gap-2">
                   Compliance console
                   <ShieldCheck className="h-4 w-4 text-[#FDE68A]" />
-
                 </Link>
               </Button>
               <Button
@@ -258,12 +253,10 @@ const AdminDashboard = () => {
                 variant="ghost"
                 className="w-full rounded-3xl text-white hover:bg-white/10"
               >
-
                 <Link to="/admin/import" className="flex items-center gap-2">
                   Import lab
                   <Users className="h-4 w-4 text-[#FDE68A]" />
                 </Link>
-
               </Button>
             </CardContent>
           </Card>
