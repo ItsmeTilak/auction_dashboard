@@ -1,214 +1,178 @@
-"use client";
-
-import { useMemo, useState } from "react";
-import { useAuctionData } from "@/context/AuctionDataContext";
-import { StagePlayerDisplay } from "@/components/stage-player-display";
-import { StageControlCard } from "@/components/stage-control-card";
-import { HouseRosterCard } from "@/components/house-roster-card";
-import { QuickSellDialog } from "@/components/QuickSellDialog";
-import { SaleCelebration } from "@/components/SaleCelebration";
-import { Button } from "@/components/ui/button";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight, Users2, Activity, ShieldCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
-import { Sparkles, UploadCloud, RotateCcw, Hammer, Users2 } from "lucide-react";
-import { cn } from "@/lib/utils";
 
-const heroAccent = "from-violet-600 via-fuchsia-500 to-orange-400";
+const navCards = [
+  {
+    title: "Audience arena",
+    description: "Follow the stage spotlight, purse radar, and sale ticker in real time.",
+    href: "/audience",
+    color: "#0ea5a7",
+  },
+  {
+    title: "Admin control room",
+    description: "Login to run the stage, import CSVs, and monitor compliance live.",
+    href: "/admin",
+    color: "#f97316",
+  },
+];
+
+const aboutCards = [
+  {
+    title: "Purpose-built for ESG",
+    description:
+      "MBA ESG’s sporting charter celebrates inclusion, fair play, and sustainable franchises.",
+    icon: ShieldCheck,
+  },
+  {
+    title: "Multi-sport roster",
+    description:
+      "Badminton, cricket, and football specialists are drafted into four avant-garde houses.",
+    icon: Users2,
+  },
+  {
+    title: "Auction cadence",
+    description:
+      "Captains locked in early, accelerated rounds midstream, and instant compliance checks.",
+    icon: Activity,
+  },
+];
+
+const updates = [
+  {
+    headline: "Captains welcomed to the arena",
+    detail: "Jackson Bowie, Sagar Binu, Deepsikha Deb, and Giselle Aranha take the helm.",
+    time: "08:30 IST",
+  },
+  {
+    headline: "Import window opens",
+    detail: "Final CSV submissions accepted until 09:45 ahead of the accelerated round.",
+    time: "09:45 IST",
+  },
+  {
+    headline: "Audience board goes live",
+    detail: "Spotlight stream, sale feed, and compliance badges refresh every second.",
+    time: "10:15 IST",
+  },
+];
 
 export default function HomePage() {
-  const {
-    players,
-    houses,
-    compliance,
-    stagePlayer,
-    setStagePlayer,
-    sellPlayer,
-    undoLastSale,
-    canUndoSale,
-    recentSale,
-    clearRecentSale,
-  } = useAuctionData();
-
-  const [quickSellOpen, setQuickSellOpen] = useState(false);
-
-  const spotlightHouse = useMemo(
-    () => (stagePlayer ? houses.find((house) => house.id === stagePlayer.houseId) : undefined),
-    [houses, stagePlayer],
-  );
-
-  const complianceSummary = useMemo(() => {
-    const compliant = compliance.filter((entry) => entry.isCompliant).length;
-    return `${compliant}/${compliance.length} houses compliant`;
-  }, [compliance]);
-
-  const onQuickSellConfirm = ({
-    playerId,
-    houseId,
-    soldPrice,
-  }: {
-    playerId: string;
-    houseId: string;
-    soldPrice: number;
-  }) => {
-    sellPlayer(playerId, houseId, soldPrice);
-    setQuickSellOpen(false);
-  };
-
   return (
-    <div className="min-h-screen bg-slate-950 text-white">
-      <div className="relative overflow-hidden">
-        <div className="absolute inset-0 opacity-40" aria-hidden>
-          <div className="absolute -top-40 left-8 h-80 w-80 rounded-full bg-purple-500 blur-[160px]" />
-          <div className="absolute top-10 right-16 h-80 w-80 rounded-full bg-amber-400 blur-[160px]" />
-          <div className="absolute -bottom-32 right-0 h-96 w-96 rounded-full bg-cyan-500 blur-[220px]" />
-        </div>
-
-        <div className="relative z-10 mx-auto flex max-w-6xl flex-col gap-8 px-4 pb-16 pt-10 sm:px-6 lg:px-8">
-          <header className="rounded-[32px] border border-white/10 bg-white/5/80 p-6 shadow-lg shadow-black/40 backdrop-blur">
-            <div className="flex flex-wrap items-center gap-4">
-              <Badge className="rounded-full bg-white/15 text-xs uppercase tracking-[0.35em] text-white">
-                Live auction cockpit
-              </Badge>
-              <p className="text-sm text-white/70">Realtime sync with Supabase</p>
-            </div>
-            <div className="mt-4 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-              <div>
-                <h1 className="text-3xl font-semibold sm:text-4xl lg:text-5xl">
-                  MBA ESG Super League Control Room
-                </h1>
-                <p className="mt-3 max-w-2xl text-base text-slate-200">
-                  Stage spotlight, purse compliance, and cross-campus bidding all orchestrated from a single pane.
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-3">
-                <Button
-                  className="rounded-full border border-white/30 bg-white/10 text-white hover:bg-white/20"
-                  onClick={() => setStagePlayer(null)}
-                  variant="secondary"
-                >
-                  Clear stage
-                </Button>
-                <Button
-                  className="rounded-full bg-gradient-to-r px-6 py-2 text-white shadow-lg shadow-purple-500/30"
-                  onClick={() => setQuickSellOpen(true)}
-                >
-                  <Hammer className="mr-2 h-4 w-4" />
-                  Record sale
-                </Button>
-              </div>
-            </div>
-          </header>
-
-          <section className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
-            <StagePlayerDisplay player={stagePlayer} house={spotlightHouse} />
-            <div className="space-y-6">
-              <StageControlCard
-                players={players}
-                houses={houses}
-                selectedPlayerId={stagePlayer?.id ?? null}
-                onSelect={(playerId) => setStagePlayer(playerId)}
-              />
-
-              <Card className="border border-white/10 bg-white/5">
-                <CardContent className="space-y-4 p-5 text-sm">
-                  <div className="flex items-center gap-3">
-                    <Sparkles className="h-5 w-5 text-amber-300" />
-                    <div>
-                      <p className="text-white/80">Compliance snapshot</p>
-                      <p className="text-xs text-white/60">{complianceSummary}</p>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap gap-3 text-xs">
-                    {compliance.map((entry) => (
-                      <div
-                        key={entry.houseId}
-                        className={cn(
-                          "rounded-full px-3 py-1 text-white",
-                          entry.isCompliant
-                            ? "bg-emerald-500/60"
-                            : entry.complianceIssues.length > 2
-                              ? "bg-rose-500/70"
-                              : "bg-amber-500/70",
-                        )}
-                      >
-                        {houses.find((house) => house.id === entry.houseId)?.name ?? "House"}
-                        {!entry.isCompliant && ` · ${entry.complianceIssues[0]}`}
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-
-              <div className="rounded-3xl border border-white/10 bg-white/5 p-5">
-                <div className="flex flex-wrap items-center gap-4">
-                  <div className="flex items-center gap-2 text-white/80">
-                    <Users2 className="h-5 w-5 text-sky-300" />
-                    <span className="text-sm">
-                      {players.filter((player) => player.status === "sold").length}/{players.length} drafted
+    <div className="min-h-screen bg-[#fef7ee] text-[#0f172a]">
+      <main className="mx-auto max-w-6xl px-4 py-12 space-y-12">
+        <section className="relative overflow-hidden rounded-[32px] bg-white p-8 shadow-[0_30px_60px_rgba(15,23,42,0.12)]">
+          <Badge className="rounded-full bg-[#0f172a] text-white">MBA ESG Super League</Badge>
+          <div className="mt-6 grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
+            <div>
+              <h1 className="text-4xl font-semibold leading-tight sm:text-5xl">
+                Auction nerve center for the MBA ESG Super League 2025
+              </h1>
+              <p className="mt-4 text-lg text-[#475467]">
+                A colorful command story that blends live storytelling, ESG commitments, and
+                high-velocity bidding into one cohesive experience.
+              </p>
+              <div className="mt-8 grid gap-4 md:grid-cols-2">
+                {navCards.map((card) => (
+                  <Link
+                    key={card.title}
+                    href={card.href}
+                    className="rounded-3xl border border-[#e2e8f0] p-5 transition hover:-translate-y-1 hover:shadow-xl"
+                    style={{ backgroundColor: `${card.color}10` }}
+                  >
+                    <p className="text-sm uppercase tracking-[0.3em] text-[#94a3b8]">
+                      {card.title}
+                    </p>
+                    <p className="mt-2 text-base font-medium text-[#0f172a]">
+                      {card.description}
+                    </p>
+                    <span className="mt-3 inline-flex items-center text-sm font-semibold text-[#0f172a]">
+                      Enter
+                      <ArrowRight className="ml-2 h-4 w-4" />
                     </span>
-                  </div>
-                  <div className="flex items-center gap-2 text-white/80">
-                    <UploadCloud className="h-5 w-5 text-cyan-300" />
-                    <span className="text-sm">Supabase dataset live</span>
-                  </div>
-                  <div className="flex-1" />
-                  <Button
-                    onClick={() => setQuickSellOpen(true)}
-                    className="rounded-full border border-white/20 bg-white/10 text-white hover:bg-white/20"
-                  >
-                    Quick sell
-                  </Button>
-                  <Button
-                    disabled={!canUndoSale}
-                    onClick={() => undoLastSale()}
-                    className="rounded-full bg-transparent text-white hover:bg-white/10 disabled:opacity-40"
-                  >
-                    <RotateCcw className="mr-2 h-4 w-4" /> Undo last sale
-                  </Button>
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            <div className="rounded-[28px] bg-[#0f172a] p-6 text-white shadow-[0_30px_60px_rgba(15,23,42,0.45)]">
+              <div className="rounded-2xl bg-white/5 p-4">
+                <Image
+                  src="/esg-super-league-logo.svg"
+                  alt="ESG Super League"
+                  width={220}
+                  height={120}
+                  className="h-28 w-auto"
+                  priority
+                />
+              </div>
+              <div className="mt-6 grid gap-4">
+                <div className="rounded-2xl bg-white/5 p-4">
+                  <p className="text-sm text-white/70">Athletes cleared</p>
+                  <p className="text-3xl font-semibold">48</p>
+                </div>
+                <div className="rounded-2xl bg-white/5 p-4">
+                  <p className="text-sm text-white/70">Franchise houses</p>
+                  <p className="text-3xl font-semibold">4</p>
+                </div>
+                <div className="rounded-2xl bg-white/5 p-4">
+                  <p className="text-sm text-white/70">Total purse</p>
+                  <p className="text-3xl font-semibold">₹60,00,000</p>
                 </div>
               </div>
             </div>
-          </section>
+          </div>
+        </section>
 
-          <section>
-            <div className="mb-4 flex items-center justify-between">
-              <div>
-                <p className="text-xs uppercase tracking-[0.35em] text-white/50">House intelligence</p>
-                <h2 className="text-2xl font-semibold">Roster & purse status</h2>
+        <section>
+          <p className="text-xs uppercase tracking-[0.35em] text-[#94a3b8]">
+            About the experience
+          </p>
+          <h2 className="mt-2 text-3xl font-semibold">Color, compliance, and crowd energy</h2>
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
+            {aboutCards.map((card) => {
+              const Icon = card.icon;
+              return (
+                <div
+                  key={card.title}
+                  className="rounded-3xl border border-[#e2e8f0] bg-white p-6 shadow-sm"
+                >
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#fef3c7] text-[#92400e]">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <p className="mt-4 text-lg font-semibold">{card.title}</p>
+                  <p className="mt-2 text-sm text-[#475467]">{card.description}</p>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        <section>
+          <div className="flex flex-col gap-2">
+            <p className="text-xs uppercase tracking-[0.35em] text-[#94a3b8]">
+              Live bulletin
+            </p>
+            <h2 className="text-3xl font-semibold">Today’s milestones & updates</h2>
+          </div>
+          <div className="mt-6 space-y-4">
+            {updates.map((update) => (
+              <div
+                key={update.headline}
+                className="rounded-[28px] border border-[#e2e8f0] bg-white p-5 shadow-sm"
+              >
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="rounded-full bg-[#0f172a] px-3 py-1 text-xs font-semibold text-white">
+                    {update.time}
+                  </span>
+                  <p className="text-base font-semibold text-[#0f172a]">{update.headline}</p>
+                </div>
+                <p className="mt-2 text-sm text-[#475467]">{update.detail}</p>
               </div>
-            </div>
-            <div className="grid gap-5 md:grid-cols-2">
-              {houses.map((house) => (
-                <HouseRosterCard
-                  key={house.id}
-                  house={house}
-                  players={players.filter((player) => player.houseId === house.id)}
-                />
-              ))}
-            </div>
-          </section>
-        </div>
-      </div>
-
-      <QuickSellDialog
-        open={quickSellOpen}
-        onOpenChange={setQuickSellOpen}
-        players={players}
-        houses={houses}
-        selectedPlayerId={stagePlayer?.id}
-        onConfirm={onQuickSellConfirm}
-      />
-
-      {recentSale && (
-        <div className="fixed bottom-6 left-1/2 z-20 -translate-x-1/2">
-          <SaleCelebration
-            playerName={players.find((player) => player.id === recentSale.playerId)?.name ?? "Player"}
-            houseName={houses.find((house) => house.id === recentSale.houseId)?.name ?? "House"}
-            soldPrice={recentSale.soldPrice}
-            onComplete={clearRecentSale}
-          />
-        </div>
-      )}
+            ))}
+          </div>
+        </section>
+      </main>
     </div>
   );
 }
