@@ -10,71 +10,13 @@ import {
   type ReactNode,
 } from "react";
 import { RealtimeChannel } from "@supabase/supabase-js";
-import {
-  ComplianceSnapshot,
-  Gender,
-  House,
-  Player,
-} from "@/lib/types";
-import {
-  computeComplianceStats,
-  evaluateCompliance,
-} from "@/lib/compliance-engine";
-import { CAPTAIN_ASSIGNMENTS } from "@/lib/captains";
-import { HOUSE_LOGOS } from "@/lib/house-assets";
+import { ComplianceSnapshot, Gender, House, Player } from "@/lib/types";
+import { computeComplianceStats, evaluateCompliance } from "@/lib/compliance-engine";
 import { createAuctionChannel } from "@/lib/supabase/realtime";
 import { supabase } from "@/lib/supabase/client";
-
-const PLAYER_STORAGE_KEY = "auction_players";
-const HOUSE_STORAGE_KEY = "auction_houses";
-const SALE_HISTORY_STORAGE_KEY = "auction_sales";
-const STAGE_PLAYER_STORAGE_KEY = "auction_stage_player";
-
-const DEFAULT_HOUSES: House[] = [
-  {
-    id: "crimson",
-    name: "Crimson United",
-    colorCode: "#EF4444",
-    totalPurse: 1_000_000,
-    remainingPurse: 1_000_000,
-    penaltyPoints: 0,
-    playerCount: 0,
-    logoUrl: HOUSE_LOGOS.crimson,
-  },
-  {
-    id: "cobalt",
-    name: "Cobalt United",
-    colorCode: "#3B82F6",
-    totalPurse: 1_000_000,
-    remainingPurse: 1_000_000,
-    penaltyPoints: 0,
-    playerCount: 0,
-    logoUrl: HOUSE_LOGOS.cobalt,
-  },
-  {
-    id: "yellow",
-    name: "Yellow Jackets",
-    colorCode: "#EAB308",
-    totalPurse: 1_000_000,
-    remainingPurse: 1_000_000,
-    penaltyPoints: 0,
-    playerCount: 0,
-    logoUrl: HOUSE_LOGOS.yellow,
-  },
-  {
-    id: "emerald",
-    name: "Emerald United",
-    colorCode: "#22C55E",
-    totalPurse: 1_000_000,
-    remainingPurse: 1_000_000,
-    penaltyPoints: 0,
-    playerCount: 0,
-    logoUrl: HOUSE_LOGOS.emerald,
-  },
-];
-
-const cloneDefaultHouses = (): House[] => DEFAULT_HOUSES.map((house) => ({ ...house }));
-const CHANNEL_NAME = "auction-sync";
+import { CHANNEL_NAME, STORAGE_KEYS, getDefaultHouses } from "./auction-config";
+import { lockCaptains, buildHouseState } from "./auction-captains";
+import { loadJson, saveJson, removeStorageKey } from "./auction-storage";
 
 interface SaleRecord {
   playerId: string;
@@ -112,59 +54,9 @@ interface AuctionDataContextValue {
 
 const AuctionDataContext = createContext<AuctionDataContextValue | null>(null);
 
-interface CaptainImpact {
-  spend: number;
-  count: number;
-}
-
-const lockCaptains = (players: Player[]) => {
-  const adjustments: Record<string, CaptainImpact> = {};
-  const updatedPlayers = players.map((player) => {
-    const normalized = player.name.trim().toLowerCase();
-    const assignment = CAPTAIN_ASSIGNMENTS[normalized];
-    if (!assignment) return { ...player, isCaptain: player.isCaptain ?? false };
-
-    const locked = {
-      ...player,
-      isCaptain: true,
-      status: "sold" as PlayerStatus,
-      soldPrice: player.basePrice,
-      houseId: assignment.houseId,
-    };
-
-    const current = adjustments[assignment.houseId] ?? { spend: 0, count: 0 };
-    adjustments[assignment.houseId] = {
-      spend: current.spend + player.basePrice,
-      count: current.count + 1,
-    };
-
-    return locked;
-  });
-
-  return { updatedPlayers, adjustments };
-};
-
-const buildHouseState = (impact: Record<string, CaptainImpact>): House[] =>
-  cloneDefaultHouses().map((house) => {
-    const data = impact[house.id];
-    if (!data) {
-      return {
-        ...house,
-        remainingPurse: house.totalPurse,
-        playerCount: 0,
-      };
-    }
-
-    return {
-      ...house,
-      remainingPurse: Math.max(0, house.totalPurse - data.spend),
-      playerCount: data.count,
-    };
-  });
-
 export const AuctionDataProvider = ({ children }: { children: ReactNode }) => {
   const [players, setPlayers] = useState<Player[]>([]);
-  const [houses, setHouses] = useState<House[]>(() => cloneDefaultHouses());
+  const [houses, setHouses] = useState<House[]>(() => getDefaultHouses());
   const [saleHistory, setSaleHistory] = useState<SaleRecord[]>([]);
   const [stagePlayerId, setStagePlayerId] = useState<string | null>(null);
   const [recentSale, setRecentSale] = useState<SaleRecord | null>(null);
@@ -177,66 +69,50 @@ export const AuctionDataProvider = ({ children }: { children: ReactNode }) => {
   const channelRef = useRef<RealtimeChannel | null>(null);
 
   useEffect(() => {
-    try {
-      const cachedPlayers = localStorage.getItem(PLAYER_STORAGE_KEY);
-      if (cachedPlayers) {
-        setPlayers(JSON.parse(cachedPlayers) as Player[]);
-      }
-    } catch (error) {
-      console.warn("Failed to parse cached players", error);
+    const cachedPlayers = loadJson<Player[]>(STORAGE_KEYS.players);
+    if (cachedPlayers) {
+      setPlayers(cachedPlayers);
     }
   }, []);
 
   useEffect(() => {
-    try {
-      const cachedHouses = localStorage.getItem(HOUSE_STORAGE_KEY);
-      if (cachedHouses) {
-        setHouses(JSON.parse(cachedHouses) as House[]);
-      }
-    } catch (error) {
-      console.warn("Failed to parse cached houses", error);
+    const cachedHouses = loadJson<House[]>(STORAGE_KEYS.houses);
+    if (cachedHouses) {
+      setHouses(cachedHouses);
     }
   }, []);
 
   useEffect(() => {
-    try {
-      const cachedSales = localStorage.getItem(SALE_HISTORY_STORAGE_KEY);
-      if (cachedSales) {
-        setSaleHistory(JSON.parse(cachedSales) as SaleRecord[]);
-      }
-    } catch (error) {
-      console.warn("Failed to parse cached sales", error);
+    const cachedSales = loadJson<SaleRecord[]>(STORAGE_KEYS.sales);
+    if (cachedSales) {
+      setSaleHistory(cachedSales);
     }
   }, []);
 
   useEffect(() => {
-    try {
-      const cachedStage = localStorage.getItem(STAGE_PLAYER_STORAGE_KEY);
-      if (cachedStage) {
-        setStagePlayerId(cachedStage);
-      }
-    } catch (error) {
-      console.warn("Failed to parse cached stage player", error);
+    const cachedStage = loadJson<string>(STORAGE_KEYS.stagePlayer);
+    if (typeof cachedStage === "string") {
+      setStagePlayerId(cachedStage);
     }
   }, []);
 
   useEffect(() => {
-    localStorage.setItem(PLAYER_STORAGE_KEY, JSON.stringify(players));
+    saveJson(STORAGE_KEYS.players, players);
   }, [players]);
 
   useEffect(() => {
-    localStorage.setItem(HOUSE_STORAGE_KEY, JSON.stringify(houses));
+    saveJson(STORAGE_KEYS.houses, houses);
   }, [houses]);
 
   useEffect(() => {
-    localStorage.setItem(SALE_HISTORY_STORAGE_KEY, JSON.stringify(saleHistory));
+    saveJson(STORAGE_KEYS.sales, saleHistory);
   }, [saleHistory]);
 
   useEffect(() => {
     if (stagePlayerId) {
-      localStorage.setItem(STAGE_PLAYER_STORAGE_KEY, stagePlayerId);
+      saveJson(STORAGE_KEYS.stagePlayer, stagePlayerId);
     } else {
-      localStorage.removeItem(STAGE_PLAYER_STORAGE_KEY);
+      removeStorageKey(STORAGE_KEYS.stagePlayer);
     }
   }, [stagePlayerId]);
 
@@ -254,7 +130,7 @@ export const AuctionDataProvider = ({ children }: { children: ReactNode }) => {
       .on("broadcast", { event: "players:imported" }, ({ payload }) => {
         if (!payload || payload.clientId === clientIdRef.current) return;
         setPlayers(payload.players ?? []);
-        setHouses(payload.houses ?? cloneDefaultHouses());
+        setHouses(payload.houses ?? getDefaultHouses());
         setSaleHistory(payload.saleHistory ?? []);
         setStagePlayerId(payload.stagePlayerId ?? null);
         setRecentSale(null);
@@ -286,7 +162,7 @@ export const AuctionDataProvider = ({ children }: { children: ReactNode }) => {
       })
       .subscribe();
 
-  channelRef.current = channel;
+    channelRef.current = channel;
 
     return () => {
       if (channelRef.current) {
@@ -447,8 +323,8 @@ export const AuctionDataProvider = ({ children }: { children: ReactNode }) => {
     setSaleHistory([]);
     setStagePlayerId(null);
     setRecentSale(null);
-    localStorage.removeItem(SALE_HISTORY_STORAGE_KEY);
-    localStorage.removeItem(STAGE_PLAYER_STORAGE_KEY);
+    removeStorageKey(STORAGE_KEYS.sales);
+    removeStorageKey(STORAGE_KEYS.stagePlayer);
 
     broadcast("players:imported", {
       players: updatedPlayers,
@@ -487,8 +363,8 @@ export const AuctionDataProvider = ({ children }: { children: ReactNode }) => {
     setSaleHistory([]);
     setStagePlayerId(null);
     setRecentSale(null);
-    localStorage.removeItem(SALE_HISTORY_STORAGE_KEY);
-    localStorage.removeItem(STAGE_PLAYER_STORAGE_KEY);
+    removeStorageKey(STORAGE_KEYS.sales);
+    removeStorageKey(STORAGE_KEYS.stagePlayer);
     if (shouldBroadcast) {
       broadcast("auction:reset", {});
     }
