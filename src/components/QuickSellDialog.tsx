@@ -33,6 +33,9 @@ interface QuickSellDialogProps {
   }) => void;
 }
 
+const isTransferable = (player: Player) =>
+  player.status === "unsold" || player.status === "accelerated";
+
 export const QuickSellDialog = ({
   open,
   onOpenChange,
@@ -46,15 +49,18 @@ export const QuickSellDialog = ({
   const [amount, setAmount] = useState("");
 
   const availablePlayers = useMemo(
-    () => players.filter((player) => player.status !== "sold"),
+    () => players.filter(isTransferable),
     [players],
   );
+  const lockedCount = players.length - availablePlayers.length;
 
   useEffect(() => {
-    if (selectedPlayerId && selectedPlayerId !== playerId) {
+    if (selectedPlayerId && selectedPlayerId !== playerId && isTransferable(
+        players.find((player) => player.id === selectedPlayerId) ?? { status: "unsold" } as Player,
+      )) {
       setPlayerId(selectedPlayerId);
     }
-  }, [selectedPlayerId, playerId]);
+  }, [selectedPlayerId, playerId, players]);
 
   const resetForm = () => {
     setPlayerId("");
@@ -129,6 +135,11 @@ export const QuickSellDialog = ({
             {availablePlayers.length === 0 && (
               <p className="text-sm text-muted-foreground">
                 Import players or reset statuses to start selling.
+              </p>
+            )}
+            {lockedCount > 0 && (
+              <p className="text-xs text-amber-600">
+                {lockedCount} rostered players (captains or sold) stay locked until reset.
               </p>
             )}
           </div>

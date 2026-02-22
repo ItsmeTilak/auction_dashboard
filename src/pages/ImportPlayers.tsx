@@ -7,7 +7,10 @@ import { importColumns } from "@/data/mock-data";
 import { showError, showSuccess } from "@/utils/toast";
 import { useAuctionData } from "@/context/AuctionDataContext";
 
+type PhotoStatus = "idle" | "loading" | "valid" | "invalid";
+
 interface ParsedPlayerRow {
+  rowNumber: number;
   name: string;
   gender: string;
   basePrice: number;
@@ -98,6 +101,7 @@ const parseCsv = (text: string): ParseResult => {
     }
 
     rows.push({
+      rowNumber,
       name: getValue("name"),
       gender: getValue("gender"),
       basePrice,
@@ -116,12 +120,52 @@ const ImportPlayers = () => {
   const [fileName, setFileName] = useState<string | null>(null);
   const [records, setRecords] = useState<ParsedPlayerRow[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const [photoErrorMessages, setPhotoErrorMessages] = useState<Record<number, string>>({});
+  const [photoStatuses, setPhotoStatuses] = useState<Record<number, PhotoStatus>>({});
   const [lastValidatedAt, setLastValidatedAt] = useState<string | null>(null);
   const [workspaceStatus, setWorkspaceStatus] = useState("Attach a CSV to begin.");
   const { applyImportedPlayers } = useAuctionData();
 
+  const combinedErrors = [
+    ...validationErrors,
+    ...Object.values(photoErrorMessages),
+  ];
+
   const handleTemplateDownload = () => {
     showSuccess("Template download started.");
+  };
+
+  const updatePhotoError = (rowNumber: number, hasError: boolean) => {
+    setPhotoErrorMessages((prev) => {
+      const next = { ...prev };
+      if (hasError) {
+        next[rowNumber] = `Row ${rowNumber} picture URL is invalid.`;
+      } else {
+        delete next[rowNumber];
+      }
+      return next;
+    });
+  };
+
+  const validatePhotoUrls = (rows: ParsedPlayerRow[]) => {
+    rows.forEach((row) => {
+      if (!row.photoUrl) {
+        setPhotoStatuses((prev) => ({ ...prev, [row.rowNumber]: "valid" }));
+        updatePhotoError(row.rowNumber, false);
+        return;
+      }
+      setPhotoStatuses((prev) => ({ ...prev, [row.rowNumber]: "loading" }));
+      const image = new Image();
+      image.onload = () => {
+        setPhotoStatuses((prev) => ({ ...prev, [row.rowNumber]: "valid" }));
+        updatePhotoError(row.rowNumber, false);
+      };
+      image.onerror = () => {
+        setPhotoStatuses((prev) => ({ ...prev, [row.rowNumber]: "invalid" }));
+        updatePhotoError(row.rowNumber, true);
+      };
+      image.src = row.photoUrl;
+    });
   };
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -134,6 +178,8 @@ const ImportPlayers = () => {
       const { rows, errors } = parseCsv(text);
       setRecords(rows);
       setValidationErrors(errors);
+      setPhotoErrorMessages({});
+      setPhotoStatuses({});
       setLastValidatedAt(null);
       setFileName(file.name);
       if (errors.length) {
@@ -142,12 +188,24 @@ const ImportPlayers = () => {
         return;
       }
       setWorkspaceStatus(`Ready to validate ${rows.length} rows.`);
-      showSuccess(`${file.name} parsed successfully. Ready to validate.`);
+      showSuccess(`${file.name} parsed successfully. Checking image links…`);
+      validatePhotoUrls(rows);
     };
     reader.readAsText(file);
   };
 
   const handleUpload = () => {
+    if (!file) {
+      return;
+    }
+  };
+
+  const file =
+    typeof document !== "undefined"
+      ? (document.getElementById("player-upload") as HTMLInputElement | null)?.files?.[0]
+      : null;
+
+  const handleValidateAndUpload = () => {
     if (!fileName) {
       showError("Attach a CSV before validating.");
       return;
@@ -156,7 +214,7 @@ const ImportPlayers = () => {
       showError("No player rows detected in the file.");
       return;
     }
-    if (validationErrors.length) {
+    if (combinedErrors.length) {
       showError("Resolve the validation errors before uploading.");
       return;
     }
@@ -184,7 +242,7 @@ const ImportPlayers = () => {
 
   return (
     <div className="min-h-screen bg-[#FDF2F8] text-[#1F172A]">
-      <div className="mx-auto flex w-full max-w-[1500px] flex-col gap-10 px-4 py-12 lg:px-8">
+      <div className="mx-auto flex w/full max-w-[1500px] flex-col gap-10 px-4 py-12 lg:px-8">
         <header className="space-y-3">
           <p className="text-sm uppercase tracking-[0.35em] text-[#F472B6]">
             Import lab
@@ -242,7 +300,7 @@ const ImportPlayers = () => {
               <div className="flex flex-wrap gap-4">
                 <Button
                   className="flex-1 rounded-full bg-rose-600 px-6 text-white hover:bg-rose-500"
-                  onClick={handleUpload}
+                  onClick={handleValidateAndUpload}
                 >
                   Validate & Upload
                 </Button>
@@ -316,15 +374,15 @@ const ImportPlayers = () => {
                     Issues
                   </p>
                   <p className="text-2xl font-semibold text-[#92400E]">
-                    {validationErrors.length}
+                    {combinedErrors.length}
                   </p>
                 </div>
               </div>
-              {validationErrors.length > 0 ? (
+              {combinedErrors.length > 0 ? (
                 <div className="rounded-3xl bg-[#FEE2E2] p-4 text-[#991B1B]">
                   <p className="mb-2 font-semibold">Resolve these before upload:</p>
                   <ul className="list-disc space-y-1 pl-5 text-sm">
-                    {validationErrors.map((error) => (
+                    {combinedErrors.map((error) => (
                       <li key={error}>{error}</li>
                     ))}
                   </ul>
@@ -367,26 +425,58 @@ const ImportPlayers = () => {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-rose-50">
-                        {records.slice(0, 5).map((row) => (
-                          <tr key={row.name}>
-                            <td className="px-3 py-2">{row.name}</td>
-                            <td className="px-3 py-2 capitalize">{row.gender}</td>
-                            <td className="px-3 py-2">₹{row.basePrice.toLocaleString()}</td>
-                            <td className="px-3 py-2">
-                              {row.playsBadminton ? "Yes" : "No"}
-                            </td>
-                            <td className="px-3 py-2">
-                              {row.playsCricket ? "Yes" : "No"}
-                            </td>
-                            <td className="px-3 py-2">
-                              {row.playsFootball ? "Yes" : "No"}
-                            </td>
-                            <td className="px-3 py-2">{row.selfAbility}</td>
-                            <td className="px-3 py-2">
-                              {row.photoUrl ? "Provided" : "—"}
-                            </td>
-                          </tr>
-                        ))}
+                        {records.slice(0, 5).map((row) => {
+                          const photoState = photoStatuses[row.rowNumber] ?? "idle";
+                          const photoLabel =
+                            photoState === "invalid"
+                              ? "Broken link"
+                              : photoState === "valid"
+                                ? "Looks good"
+                                : "Checking…";
+                          const statusColor =
+                            photoState === "invalid"
+                              ? "text-rose-500"
+                              : photoState === "valid"
+                                ? "text-emerald-600"
+                                : "text-amber-600";
+                          return (
+                            <tr key={row.rowNumber}>
+                              <td className="px-3 py-2">{row.name}</td>
+                              <td className="px-3 py-2 capitalize">{row.gender}</td>
+                              <td className="px-3 py-2">
+                                ₹{row.basePrice.toLocaleString()}
+                              </td>
+                              <td className="px-3 py-2">
+                                {row.playsBadminton ? "Yes" : "No"}
+                              </td>
+                              <td className="px-3 py-2">
+                                {row.playsCricket ? "Yes" : "No"}
+                              </td>
+                              <td className="px-3 py-2">
+                                {row.playsFootball ? "Yes" : "No"}
+                              </td>
+                              <td className="px-3 py-2">{row.selfAbility}</td>
+                              <td className="px-3 py-2">
+                                {row.photoUrl ? (
+                                  <div className="flex items-center gap-3">
+                                    <div className="h-12 w-12 overflow-hidden rounded-2xl border border-rose-100 bg-white">
+                                      <img
+                                        src={row.photoUrl}
+                                        alt={row.name}
+                                        className="h-full w-full object-cover"
+                                      />
+                                    </div>
+                                    <span className={`text-xs font-semibold ${statusColor}`}>
+                                      {photoLabel}
+                                    </span>
+                                  </div>
+                                ) : (
+                                  "—"
+                                )}
+                              </td>
+                            </tr>
+                          );
+                        })}
                       </tbody>
                     </table>
                   </div>

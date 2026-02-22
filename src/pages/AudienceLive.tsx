@@ -29,14 +29,23 @@ const AudienceLive = () => {
     : null;
 
   const soldFeed = players
-    .filter((player) => player.status === "sold")
+    .filter(
+      (player) =>
+        (player.status === "sold" || player.status === "captain") &&
+        Boolean(player.houseId),
+    )
     .slice(0, 6);
+
   const houseRosters = houses.map((house) => ({
     house,
     roster: players.filter(
-      (player) => player.status === "sold" && player.houseId === house.id,
+      (player) =>
+        (player.status === "sold" || player.status === "captain") &&
+        player.houseId === house.id,
     ),
   }));
+
+  const crestGallery = houses.filter((house) => Boolean(house.logoUrl));
 
   return (
     <div className="min-h-screen bg-[#E0F2FE] text-[#0F172A]">
@@ -57,6 +66,30 @@ const AudienceLive = () => {
               Hype synced
             </div>
           </div>
+          {crestGallery.length > 0 && (
+            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {crestGallery.map((house) => (
+                <div
+                  key={house.id}
+                  className="flex items-center gap-3 rounded-3xl border border-white/40 bg-white/70 p-3 shadow-sm"
+                >
+                  <div className="h-12 w-12 overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white">
+                    <img
+                      src={house.logoUrl}
+                      alt={`${house.name} crest`}
+                      className="h-full w-full object-contain"
+                    />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold">{house.name}</p>
+                    <p className="text-xs uppercase tracking-[0.2em] text-[#94A3B8]">
+                      House crest
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </header>
 
         <AnimatePresence>
@@ -92,27 +125,34 @@ const AudienceLive = () => {
               </CardTitle>
             </CardHeader>
             <CardContent className="mt-4 space-y-4 p-0">
-              {soldFeed.map((player) => (
-                <div
-                  key={player.id}
-                  className="flex flex-wrap items-center justify-between rounded-3xl bg-[#F8FAFC] px-4 py-3"
-                >
-                  <div>
-                    <p className="text-lg font-semibold text-[#0F172A]">
-                      {player.name}
-                    </p>
-                    <p className="text-sm text-[#475467]">
-                      Captured by{" "}
-                      {
-                        houses.find((house) => house.id === player.houseId)?.name ?? "Unassigned"
-                      }
+              {soldFeed.length === 0 ? (
+                <p className="rounded-3xl bg-[#F8FAFC] p-4 text-center text-[#475467]">
+                  Waiting for the first hammer drop.
+                </p>
+              ) : (
+                soldFeed.map((player) => (
+                  <div
+                    key={player.id}
+                    className="flex flex-wrap items-center justify-between rounded-3xl bg-[#F8FAFC] px-4 py-3"
+                  >
+                    <div>
+                      <p className="text-lg font-semibold text-[#0F172A]">
+                        {player.name}
+                      </p>
+                      <p className="text-sm text-[#475467]">
+                        Captured by{" "}
+                        {
+                          houses.find((house) => house.id === player.houseId)?.name ??
+                          "Unassigned"
+                        }
+                      </p>
+                    </div>
+                    <p className="text-xl font-semibold text-[#F97316]">
+                      ₹{(player.soldPrice ?? player.basePrice).toLocaleString()}
                     </p>
                   </div>
-                  <p className="text-xl font-semibold text-[#F97316]">
-                    ₹{player.soldPrice?.toLocaleString()}
-                  </p>
-                </div>
-              ))}
+                ))
+              )}
             </CardContent>
           </Card>
           <Card className="border-none bg-[#0F172A] p-6 text-white shadow-xl shadow-[#0F172A]/30">

@@ -17,12 +17,22 @@ interface StageControlCardProps {
 
 const stageBadgeStyles = "rounded-full bg-white/10 text-white px-3 py-1 text-xs";
 
+const isStageEligible = (player: Player) =>
+  player.status === "unsold" || player.status === "accelerated";
+
 export const StageControlCard = ({
   players,
   selectedPlayerId,
   onSelect,
 }: StageControlCardProps) => {
-  const availablePlayers = players.filter((player) => player.status !== "sold");
+  const orderedPlayers = [...players].sort((a, b) => {
+    const aEligible = isStageEligible(a);
+    const bEligible = isStageEligible(b);
+    if (aEligible && !bEligible) return -1;
+    if (!aEligible && bEligible) return 1;
+    return a.name.localeCompare(b.name);
+  });
+
   const selectedPlayer =
     players.find((player) => player.id === selectedPlayerId) ?? null;
   const selectValue = selectedPlayerId ?? "none";
@@ -55,11 +65,31 @@ export const StageControlCard = ({
           </SelectTrigger>
           <SelectContent className="max-h-72">
             <SelectItem value="none">No player on stage</SelectItem>
-            {availablePlayers.map((player) => (
-              <SelectItem key={player.id} value={player.id}>
-                {player.name} · ₹{player.basePrice.toLocaleString()}
-              </SelectItem>
-            ))}
+            {orderedPlayers.map((player) => {
+              const eligible = isStageEligible(player);
+              const statusLabel = player.isCaptain
+                ? "Captain"
+                : player.status === "sold"
+                  ? "Sold"
+                  : player.status === "accelerated"
+                    ? "Accelerated"
+                    : "Queued";
+              return (
+                <SelectItem
+                  key={player.id}
+                  value={player.id}
+                  disabled={!eligible}
+                  className="flex items-center justify-between gap-3 data-[disabled]:text-slate-400"
+                >
+                  <span>
+                    {player.name} · ₹{player.basePrice.toLocaleString()}
+                  </span>
+                  <span className="text-xs uppercase tracking-[0.2em]">
+                    {statusLabel}
+                  </span>
+                </SelectItem>
+              );
+            })}
           </SelectContent>
         </Select>
 
@@ -87,7 +117,7 @@ export const StageControlCard = ({
           </div>
         ) : (
           <div className="rounded-2xl border border-dashed border-white/15 p-4 text-sm text-white/60">
-            No player selected. Use the dropdown above to beam someone to the arena.
+            Captains and sold players stay greyed out to keep the stage rotation clean. Pick any queued athlete above to beam them to the arena.
           </div>
         )}
       </CardContent>
