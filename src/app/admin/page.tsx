@@ -2,7 +2,7 @@
 
 import { FormEvent, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Hammer, LogOut } from "lucide-react";
+import { ArrowLeft, Hammer, LogOut, RotateCcw, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -12,6 +12,8 @@ import { QuickSellDialog } from "@/components/QuickSellDialog";
 import { ComplianceWidget } from "@/components/admin/ComplianceWidget";
 import { ImportWidget } from "@/components/admin/ImportWidget";
 import { SaleCelebration } from "@/components/SaleCelebration";
+import { HousePurseOverview } from "@/components/admin/HousePurseOverview";
+import { PreviousSalesCard } from "@/components/admin/PreviousSalesCard";
 import {
   useAuctionData,
   type ImportedPlayerInput,
@@ -32,10 +34,15 @@ export default function AdminPage() {
     applyImportedPlayers,
     recentSale,
     clearRecentSale,
+    saleHistory,
+    undoLastSale,
+    canUndoSale,
+    resetAuction,
   } = useAuctionData();
 
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [email, setEmail] = useState("");
+  the
   const [code, setCode] = useState("");
   const [quickSellOpen, setQuickSellOpen] = useState(false);
 
@@ -43,6 +50,25 @@ export default function AdminPage() {
     () =>
       stagePlayer ? houses.find((house) => house.id === stagePlayer.houseId) : undefined,
     [houses, stagePlayer],
+  );
+
+  const recentSales = useMemo(
+    () =>
+      [...saleHistory]
+        .slice(-6)
+        .reverse()
+        .map((sale) => {
+          const player = players.find((item) => item.id === sale.playerId);
+          const house = houses.find((item) => item.id === sale.houseId);
+          return {
+            id: `${sale.timestamp}-${sale.playerId}`,
+            playerName: player?.name ?? "Player",
+            houseName: house?.name ?? "House",
+            soldPrice: sale.soldPrice,
+            timestamp: sale.timestamp,
+          };
+        }),
+    [saleHistory, players, houses],
   );
 
   const handleLogin = (event: FormEvent<HTMLFormElement>) => {
@@ -80,17 +106,36 @@ export default function AdminPage() {
     showSuccess("Roster synced across dashboards.");
   };
 
+  const handleUndoSale = () => {
+    if (undoLastSale()) {
+      showSuccess("Last sale undone.");
+    } else {
+      showError("No sale available to undo.");
+    }
+  };
+
+  const handleResetAuction = () => {
+    if (!window.confirm("Reset the entire auction state for every dashboard?")) {
+      return;
+    }
+    resetAuction();
+    showSuccess("Auction has been reset.");
+  };
+
   return (
     <div className="min-h-screen bg-[#050816] text-white">
-      <div className="mx-auto max-w-6xl space-y-8 px-4 py-8">
+      <div className="mx-auto max-w-7xl space-y-10 px-4 py-10 text-base md:text-lg">
         <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-xs uppercase tracking-[0.35em] text-white/50">
+            <p className="text-xs uppercase tracking-[0.5em] text-white/50">
               Admin control room
             </p>
-            <h1 className="text-3xl font-semibold">Captain’s desk & compliance cockpit</h1>
-            <p className="mt-2 text-sm text-white/70">
-              Manage the stage spotlight, capture sales, and keep ESG rules intact.
+            <h1 className="text-4xl font-semibold sm:text-5xl">
+              Captain’s desk & compliance cockpit
+            </h1>
+            <p className="mt-3 text-lg text-white/70">
+              Manage the stage spotlight, capture sales, and keep ESG rules intact with
+              desktop-grade breathing room.
             </p>
           </div>
           <Button
@@ -98,7 +143,7 @@ export default function AdminPage() {
             className="rounded-full bg-white/10 text-white hover:bg-white/20"
           >
             <Link href="/">
-              <ArrowLeft className="mr-2 h-4 w-4" />
+              <ArrowLeft className="mr-2 h-5 w-5" />
               Back to event home
             </Link>
           </Button>
@@ -106,7 +151,7 @@ export default function AdminPage() {
 
         {isAuthenticated ? (
           <>
-            <section className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+            <section className="grid gap-8 xl:grid-cols-[1.2fr_0.8fr]">
               <StagePlayerDisplay player={stagePlayer} house={spotlightHouse} />
               <div className="space-y-6">
                 <StageControlCard
@@ -115,9 +160,9 @@ export default function AdminPage() {
                   selectedPlayerId={stagePlayer?.id ?? null}
                   onSelect={(playerId) => setStagePlayer(playerId)}
                 />
-                <div className="rounded-[28px] border border-white/10 bg-white/5 p-5">
+                <div className="rounded-[28px] border border-white/10 bg-white/5 p-6">
                   <p className="text-sm text-white/70">Quick actions</p>
-                  <div className="mt-3 flex flex-wrap gap-3">
+                  <div className="mt-4 flex flex-wrap gap-3">
                     <Button
                       className="rounded-full bg-amber-500 text-white hover:bg-amber-400"
                       onClick={() => setQuickSellOpen(true)}
@@ -133,6 +178,23 @@ export default function AdminPage() {
                       Clear stage
                     </Button>
                     <Button
+                      variant="secondary"
+                      className="rounded-full bg-white/10 text-white hover:bg-white/20"
+                      onClick={handleUndoSale}
+                      disabled={!canUndoSale}
+                    >
+                      <Undo2 className="mr-2 h-4 w-4" />
+                      Undo last sale
+                    </Button>
+                    <Button
+                      variant="destructive"
+                      className="rounded-full bg-rose-500 text-white hover:bg-rose-400"
+                      onClick={handleResetAuction}
+                    >
+                      <RotateCcw className="mr-2 h-4 w-4" />
+                      Reset auction
+                    </Button>
+                    <Button
                       variant="ghost"
                       className="rounded-full text-white hover:bg-white/10"
                       onClick={handleLogout}
@@ -143,6 +205,11 @@ export default function AdminPage() {
                   </div>
                 </div>
               </div>
+            </section>
+
+            <section className="grid gap-6 lg:grid-cols-2">
+              <HousePurseOverview houses={houses} />
+              <PreviousSalesCard entries={recentSales} />
             </section>
 
             <section className="grid gap-6 lg:grid-cols-2">

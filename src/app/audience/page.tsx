@@ -8,6 +8,7 @@ import { StagePlayerDisplay } from "@/components/stage-player-display";
 import { SaleFeed } from "@/components/audience/SaleFeed";
 import { HouseRosterCard } from "@/components/house-roster-card";
 import { SaleCelebration } from "@/components/SaleCelebration";
+import { PlayerPipeline } from "@/components/audience/PlayerPipeline";
 import { useAuctionData } from "@/context/AuctionDataContext";
 
 export default function AudiencePage() {
@@ -21,15 +22,18 @@ export default function AudiencePage() {
 
   return (
     <div className="min-h-screen bg-[#030712] text-white">
-      <div className="mx-auto max-w-6xl space-y-8 px-4 py-8">
+      <div className="mx-auto max-w-7xl space-y-10 px-4 py-10">
         <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-xs uppercase tracking-[0.35em] text-white/50">
+            <p className="text-xs uppercase tracking-[0.5em] text-white/50">
               Audience experience
             </p>
-            <h1 className="text-3xl font-semibold">Arena broadcast & live ticker</h1>
-            <p className="mt-2 text-sm text-white/70">
-              Watch the spotlighted athlete, purse heat map, and every sale roll in.
+            <h1 className="text-4xl font-semibold sm:text-5xl">
+              Arena broadcast & live ticker
+            </h1>
+            <p className="mt-3 text-lg text-white/70">
+              Watch the spotlighted athlete, purse heat map, and every sale roll in with
+              cinematic clarity.
             </p>
           </div>
           <Button
@@ -37,25 +41,20 @@ export default function AudiencePage() {
             className="rounded-full bg-white/10 text-white hover:bg-white/20"
           >
             <Link href="/">
-              <ArrowLeft className="mr-2 h-4 w-4" />
+              <ArrowLeft className="mr-2 h-5 w-5" />
               Back to event home
             </Link>
           </Button>
         </header>
 
-        <section className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+        <section>
           <StagePlayerDisplay player={stagePlayer} house={spotlightHouse} />
-          <SaleFeed
-            players={players}
-            houses={houses}
-            recentSalePlayerId={recentSale?.playerId}
-          />
         </section>
 
         <section className="space-y-4">
           <div>
-            <p className="text-xs uppercase tracking-[0.35em] text-white/50">House radar</p>
-            <h2 className="text-2xl font-semibold">Roster depth & purse usage</h2>
+            <p className="text-xs uppercase tracking-[0.5em] text-white/50">House radar</p>
+            <h2 className="text-3xl font-semibold">Roster depth & purse usage</h2>
           </div>
           <div className="grid gap-5 md:grid-cols-2">
             {houses.map((house) => (
@@ -65,6 +64,23 @@ export default function AudiencePage() {
                 players={players.filter((player) => player.houseId === house.id)}
               />
             ))}
+          </div>
+        </section>
+
+        <section className="space-y-4">
+          <div>
+            <p className="text-xs uppercase tracking-[0.5em] text-white/50">
+              Live market watch
+            </p>
+            <h2 className="text-3xl font-semibold">Sale feed & upcoming talent</h2>
+          </div>
+          <div className="grid gap-6 lg:grid-cols-2">
+            <SaleFeed
+              players={players}
+              houses={houses}
+              recentSalePlayerId={recentSale?.playerId}
+            />
+            <PlayerPipeline players={players} spotlightPlayerId={stagePlayer?.id} />
           </div>
         </section>
       </div>

@@ -43,6 +43,7 @@ interface AuctionDataContextValue {
   stagePlayerId: string | null;
   stagePlayer: Player | null;
   recentSale: SaleRecord | null;
+  saleHistory: SaleRecord[];
   clearRecentSale: () => void;
   setStagePlayer: (playerId: string | null) => void;
   applyImportedPlayers: (rows: ImportedPlayerInput[]) => void;
@@ -383,6 +384,7 @@ export const AuctionDataProvider = ({ children }: { children: ReactNode }) => {
         stagePlayerId,
         stagePlayer,
         recentSale,
+        saleHistory,
         clearRecentSale,
         setStagePlayer: (playerId: string | null) => updateStagePlayer(playerId, true),
         applyImportedPlayers,
