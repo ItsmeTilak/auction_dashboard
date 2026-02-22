@@ -5,10 +5,6 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
-import AdminDashboard from "./pages/AdminDashboard";
-import AudienceLive from "./pages/AudienceLive";
-import ComplianceDashboard from "./pages/ComplianceDashboard";
-import ImportPlayers from "./pages/ImportPlayers";
 
 const queryClient = new QueryClient();
 
@@ -20,10 +16,6 @@ const App = () => (
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Index />} />
-          <Route path="/admin" element={<AdminDashboard />} />
-          <Route path="/live" element={<AudienceLive />} />
-          <Route path="/admin/compliance" element={<ComplianceDashboard />} />
-          <Route path="/admin/import" element={<ImportPlayers />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
