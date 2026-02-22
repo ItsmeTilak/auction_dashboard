@@ -42,7 +42,6 @@ export default function AdminPage() {
 
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [email, setEmail] = useState("");
-  the
   const [code, setCode] = useState("");
   const [quickSellOpen, setQuickSellOpen] = useState(false);
 
