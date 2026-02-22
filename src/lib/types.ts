@@ -29,6 +29,7 @@ export interface House {
   penaltyPoints: number;
   playerCount?: number;
   complianceStatus?: "compliant" | "warning" | "critical";
+  logoUrl?: string;
 }
 
 export interface PlayerStage {

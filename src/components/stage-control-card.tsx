@@ -1,3 +1,5 @@
+"use client";
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Select,
@@ -7,10 +9,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { Player } from "@/lib/types";
+import { Player, House } from "@/lib/types";
 
 interface StageControlCardProps {
   players: Player[];
+  houses: House[];
   selectedPlayerId: string | null;
   onSelect: (playerId: string | null) => void;
 }
@@ -19,6 +22,7 @@ const stageBadgeStyles = "rounded-full bg-white/10 text-white px-3 py-1 text-xs"
 
 export const StageControlCard = ({
   players,
+  houses,
   selectedPlayerId,
   onSelect,
 }: StageControlCardProps) => {
@@ -34,6 +38,8 @@ export const StageControlCard = ({
         selectedPlayer.playsFootball && "Football",
       ].filter(Boolean)
     : [];
+
+  const lockedCaptains = players.filter((player) => player.isCaptain);
 
   return (
     <Card className="border border-white/10 bg-[#0B1220]/90 p-6 shadow-lg shadow-black/30">
@@ -62,6 +68,30 @@ export const StageControlCard = ({
             ))}
           </SelectContent>
         </Select>
+
+        {lockedCaptains.length > 0 && (
+          <div className="rounded-2xl border border-white/10 bg-white/5 p-4 text-white">
+            <p className="text-xs uppercase tracking-[0.3em] text-white/50">
+              Captains locked
+            </p>
+            <div className="mt-3 space-y-2">
+              {lockedCaptains.map((captain) => {
+                const house = houses.find((entry) => entry.id === captain.houseId);
+                return (
+                  <div
+                    key={captain.id}
+                    className="flex items-center justify-between text-sm text-white/70"
+                  >
+                    <span className="truncate">{captain.name}</span>
+                    <Badge className="rounded-full bg-white/15 text-white">
+                      {house?.name ?? "Assigned"}
+                    </Badge>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {selectedPlayer ? (
           <div className="space-y-3 rounded-2xl border border-white/10 bg-white/5 p-4 text-white">

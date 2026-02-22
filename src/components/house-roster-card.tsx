@@ -28,7 +28,6 @@ export const HouseRosterCard = ({ house, players }: HouseRosterCardProps) => {
   });
 
   const roster = sortedPlayers;
-  const captainId = roster.find((player) => player.isCaptain)?.id ?? null;
 
   return (
     <Card
@@ -36,7 +35,19 @@ export const HouseRosterCard = ({ house, players }: HouseRosterCardProps) => {
       style={{ borderColor: accentBorder, boxShadow: `0 18px 30px ${accentShadow}` }}
     >
       <CardHeader className="flex flex-row items-center justify-between p-0">
-        <CardTitle className="text-2xl text-[#0F172A]">{house.name}</CardTitle>
+        <div className="flex items-center gap-3">
+          {house.logoUrl && (
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow">
+              <img
+                src={house.logoUrl}
+                alt={house.name}
+                className="h-10 w-10 object-contain"
+                loading="lazy"
+              />
+            </div>
+          )}
+          <CardTitle className="text-2xl text-[#0F172A]">{house.name}</CardTitle>
+        </div>
         <Badge
           className="rounded-full px-4 py-1 text-white"
           style={{ backgroundColor: accent }}
