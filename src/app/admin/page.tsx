@@ -41,7 +41,7 @@ export default function AdminPage() {
   } = useAuctionData();
 
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  the const [email, setEmail] = useState("");
+  const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [quickSellOpen, setQuickSellOpen] = useState(false);
 
