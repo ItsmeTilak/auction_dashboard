@@ -25,7 +25,7 @@ export default function AudiencePage() {
       <div className="mx-auto w-full max-w-[1400px] space-y-12 px-6 py-10 lg:px-10 xl:px-0">
         <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-xs uppercase tracking-[0.5em] text-white/50">
+            <p className="text-sm uppercase tracking-[0.6em] text-white/60 sm:text-base">
               Audience experience
             </p>
             <h1 className="text-4xl font-semibold sm:text-5xl">
@@ -54,16 +54,14 @@ export default function AudiencePage() {
             </p>
             <h2 className="text-3xl font-semibold">Stage + market pulse</h2>
           </div>
-          <div className="grid gap-8 xl:grid-cols-[1.4fr_0.8fr]">
-            <StagePlayerDisplay player={stagePlayer} house={spotlightHouse} />
-            <div className="space-y-6">
-              <PlayerPipeline players={players} spotlightPlayerId={stagePlayer?.id} />
-              <SaleFeed
-                players={players}
-                houses={houses}
-                recentSalePlayerId={recentSale?.playerId}
-              />
-            </div>
+          <StagePlayerDisplay player={stagePlayer} house={spotlightHouse} />
+          <div className="grid gap-6 lg:grid-cols-2">
+            <PlayerPipeline players={players} spotlightPlayerId={stagePlayer?.id} />
+            <SaleFeed
+              players={players}
+              houses={houses}
+              recentSalePlayerId={recentSale?.playerId}
+            />
           </div>
         </section>
 

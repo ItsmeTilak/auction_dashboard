@@ -35,24 +35,24 @@ export const StagePlayerDisplay = ({ player, house }: StagePlayerDisplayProps) =
     : [];
 
   return (
-    <Card className="rounded-[32px] border-none bg-white/95 p-6 shadow-2xl shadow-blue-200/60">
+    <Card className="rounded-[30px] border-none bg-white/95 p-5 shadow-[0_30px_50px_rgba(15,23,42,0.18)]">
       <CardHeader className="flex flex-col gap-4 p-0 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-center gap-4">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-100 text-blue-700">
-            <Sparkles className="h-7 w-7" />
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-100 text-blue-700">
+            <Sparkles className="h-6 w-6" />
           </div>
           <div>
-            <p className="text-xs uppercase tracking-[0.4em] text-slate-400">
+            <p className="text-sm uppercase tracking-[0.35em] text-slate-400">
               Player on the stage
             </p>
-            <CardTitle className="text-4xl font-semibold text-slate-900">
+            <CardTitle className="text-3xl font-semibold text-slate-900">
               Spotlight stream
             </CardTitle>
           </div>
         </div>
         {house?.logoUrl && (
-          <div className="flex items-center gap-3 rounded-2xl border border-slate-100 bg-white px-4 py-3 shadow-sm">
-            <div className="h-12 w-12 overflow-hidden rounded-xl bg-white">
+          <div className="flex items-center gap-3 rounded-2xl border border-slate-100 bg-white px-4 py-2 shadow-sm">
+            <div className="h-10 w-10 overflow-hidden rounded-xl bg-white">
               <img
                 src={house.logoUrl}
                 alt={house.name}
@@ -61,16 +61,18 @@ export const StagePlayerDisplay = ({ player, house }: StagePlayerDisplayProps) =
               />
             </div>
             <div>
-              <p className="text-xs uppercase tracking-[0.35em] text-slate-400">House</p>
+              <p className="text-[0.65rem] uppercase tracking-[0.35em] text-slate-400">
+                House
+              </p>
               <p className="text-base font-semibold text-slate-900">{house.name}</p>
             </div>
           </div>
         )}
       </CardHeader>
-      <CardContent className="mt-8 grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
+      <CardContent className="mt-6 flex flex-col gap-8 lg:flex-row lg:items-stretch">
         {player ? (
           <>
-            <div className="space-y-6 text-slate-800">
+            <div className="flex-1 space-y-5 text-slate-800">
               <div>
                 <p className="text-3xl font-semibold">{player.name}</p>
                 <p className="text-base text-slate-500">
@@ -79,7 +81,7 @@ export const StagePlayerDisplay = ({ player, house }: StagePlayerDisplayProps) =
               </div>
 
               <div className="rounded-3xl border border-slate-100/80 bg-slate-50/60 p-5">
-                <p className="text-xs uppercase tracking-[0.4em] text-slate-400">
+                <p className="text-xs uppercase tracking-[0.35em] text-slate-400">
                   Self ability
                 </p>
                 <p className="mt-3 text-lg font-medium">
@@ -104,7 +106,7 @@ export const StagePlayerDisplay = ({ player, house }: StagePlayerDisplayProps) =
                 )}
               </div>
 
-              <div className="rounded-3xl border border-slate-100 p-5 text-sm text-slate-600">
+              <div className="rounded-2xl border border-slate-100 p-4 text-sm text-slate-600">
                 Base ₹{player.basePrice.toLocaleString()}
                 {player.soldPrice && (
                   <> · Sold ₹{player.soldPrice.toLocaleString()}</>
@@ -115,9 +117,9 @@ export const StagePlayerDisplay = ({ player, house }: StagePlayerDisplayProps) =
               </div>
             </div>
 
-            <div className="flex w-full justify-end">
-              <div className="w-full max-w-sm rounded-[36px] border-4 border-white bg-gradient-to-b from-indigo-100 via-indigo-50 to-indigo-100 p-5 shadow-xl lg:max-w-md">
-                <div className="aspect-[3/4] overflow-hidden rounded-[26px] border border-indigo-100 bg-white">
+            <div className="flex w-full justify-end lg:w-[360px]">
+              <div className="w-full rounded-[26px] border border-indigo-100 bg-gradient-to-b from-indigo-100 via-white to-indigo-100 p-4 shadow-xl">
+                <div className="h-[320px] overflow-hidden rounded-[22px] border border-indigo-100 bg-white">
                   <img
                     src={player.photoUrl ?? FALLBACK_PHOTO}
                     alt={player.name}
@@ -129,7 +131,7 @@ export const StagePlayerDisplay = ({ player, house }: StagePlayerDisplayProps) =
             </div>
           </>
         ) : (
-          <div className="rounded-3xl border-2 border-dashed border-blue-200/80 p-10 text-center lg:col-span-2">
+          <div className="w-full rounded-2xl border-2 border-dashed border-blue-200/80 p-10 text-center">
             <p className="text-3xl font-semibold text-slate-900">
               Waiting for the next reveal
             </p>

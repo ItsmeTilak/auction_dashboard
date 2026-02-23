@@ -17,7 +17,7 @@ export const HousePurseOverview = ({ houses }: HousePurseOverviewProps) => {
           House purse tracker
         </CardTitle>
         <p className="text-sm text-white/60">
-          Monitor burn rate and available purse per franchise in real time.
+          Each house begins with ₹10,00,000 — track the burn rate in real time.
         </p>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -39,12 +39,15 @@ export const HousePurseOverview = ({ houses }: HousePurseOverviewProps) => {
                   ₹{(house.remainingPurse / 1000).toFixed(0)}K left
                 </span>
               </div>
-              <p className="text-sm text-white/60">
+              <p className="text-xs uppercase tracking-[0.35em] text-white/40">
+                Total purse ₹10,00,000
+              </p>
+              <p className="mt-1 text-sm text-white/60">
                 Spent ₹{(spent / 1000).toFixed(0)}K
               </p>
               <div className="mt-3 h-2 rounded-full bg-white/10">
                 <span
-                  className="block h-full rounded-full"
+                  className="block h-full rounded-full transition-all"
                   style={{ width: `${percent}%`, backgroundColor: accent }}
                 />
               </div>

@@ -126,11 +126,11 @@ export default function AdminPage() {
       <div className="mx-auto w-full max-w-[1400px] space-y-12 px-6 py-10 text-base md:text-lg lg:px-10 xl:px-0">
         <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-xs uppercase tracking-[0.5em] text-white/50">
+            <p className="text-sm uppercase tracking-[0.55em] text-white/60 sm:text-base">
               Admin control room
             </p>
             <h1 className="text-4xl font-semibold sm:text-5xl">
-              Captain’s desk & compliance cockpit
+              Auctioneer&apos;s desk & compliance cockpit
             </h1>
             <p className="mt-3 text-lg text-white/70">
               Manage the stage spotlight, capture sales, and keep ESG rules intact with
