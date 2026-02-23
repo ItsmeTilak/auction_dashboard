@@ -12,6 +12,8 @@ interface CaptainLockResult {
   adjustments: Record<string, CaptainImpact>;
 }
 
+const CAPTAIN_PRICE = 100000;
+
 const createImpact = (): CaptainImpact => ({ spend: 0, count: 0 });
 
 export const lockCaptains = (players: Player[]): CaptainLockResult => {
@@ -29,13 +31,13 @@ export const lockCaptains = (players: Player[]): CaptainLockResult => {
       ...player,
       isCaptain: true,
       status: "sold" as PlayerStatus,
-      soldPrice: player.basePrice,
+      soldPrice: CAPTAIN_PRICE,
       houseId: assignment.houseId,
     };
 
     const current = adjustments[assignment.houseId] ?? createImpact();
     adjustments[assignment.houseId] = {
-      spend: current.spend + player.basePrice,
+      spend: current.spend + CAPTAIN_PRICE,
       count: current.count + 1,
     };
 

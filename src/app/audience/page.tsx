@@ -22,7 +22,7 @@ export default function AudiencePage() {
 
   return (
     <div className="min-h-screen bg-[#030712] text-white">
-      <div className="mx-auto max-w-7xl space-y-10 px-4 py-10">
+      <div className="mx-auto w-full max-w-[1400px] space-y-12 px-6 py-10 lg:px-10 xl:px-0">
         <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-xs uppercase tracking-[0.5em] text-white/50">
@@ -47,8 +47,24 @@ export default function AudiencePage() {
           </Button>
         </header>
 
-        <section>
-          <StagePlayerDisplay player={stagePlayer} house={spotlightHouse} />
+        <section className="space-y-6">
+          <div>
+            <p className="text-xs uppercase tracking-[0.5em] text-white/50">
+              Spotlight broadcast
+            </p>
+            <h2 className="text-3xl font-semibold">Stage + market pulse</h2>
+          </div>
+          <div className="grid gap-8 xl:grid-cols-[1.4fr_0.8fr]">
+            <StagePlayerDisplay player={stagePlayer} house={spotlightHouse} />
+            <div className="space-y-6">
+              <PlayerPipeline players={players} spotlightPlayerId={stagePlayer?.id} />
+              <SaleFeed
+                players={players}
+                houses={houses}
+                recentSalePlayerId={recentSale?.playerId}
+              />
+            </div>
+          </div>
         </section>
 
         <section className="space-y-4">
@@ -56,7 +72,7 @@ export default function AudiencePage() {
             <p className="text-xs uppercase tracking-[0.5em] text-white/50">House radar</p>
             <h2 className="text-3xl font-semibold">Roster depth & purse usage</h2>
           </div>
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="grid gap-5 md:grid-cols-2 2xl:grid-cols-4">
             {houses.map((house) => (
               <HouseRosterCard
                 key={house.id}
@@ -64,23 +80,6 @@ export default function AudiencePage() {
                 players={players.filter((player) => player.houseId === house.id)}
               />
             ))}
-          </div>
-        </section>
-
-        <section className="space-y-4">
-          <div>
-            <p className="text-xs uppercase tracking-[0.5em] text-white/50">
-              Live market watch
-            </p>
-            <h2 className="text-3xl font-semibold">Sale feed & upcoming talent</h2>
-          </div>
-          <div className="grid gap-6 lg:grid-cols-2">
-            <SaleFeed
-              players={players}
-              houses={houses}
-              recentSalePlayerId={recentSale?.playerId}
-            />
-            <PlayerPipeline players={players} spotlightPlayerId={stagePlayer?.id} />
           </div>
         </section>
       </div>

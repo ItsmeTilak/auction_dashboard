@@ -41,7 +41,7 @@ export default function AdminPage() {
   } = useAuctionData();
 
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [email, setEmail] = useState("");
+  the const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [quickSellOpen, setQuickSellOpen] = useState(false);
 
@@ -123,7 +123,7 @@ export default function AdminPage() {
 
   return (
     <div className="min-h-screen bg-[#050816] text-white">
-      <div className="mx-auto max-w-7xl space-y-10 px-4 py-10 text-base md:text-lg">
+      <div className="mx-auto w-full max-w-[1400px] space-y-12 px-6 py-10 text-base md:text-lg lg:px-10 xl:px-0">
         <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-xs uppercase tracking-[0.5em] text-white/50">
@@ -150,7 +150,7 @@ export default function AdminPage() {
 
         {isAuthenticated ? (
           <>
-            <section className="grid gap-8 xl:grid-cols-[1.2fr_0.8fr]">
+            <section className="grid gap-10 xl:grid-cols-[1.35fr_0.65fr] 2xl:grid-cols-[1.45fr_0.7fr]">
               <StagePlayerDisplay player={stagePlayer} house={spotlightHouse} />
               <div className="space-y-6">
                 <StageControlCard
@@ -161,7 +161,7 @@ export default function AdminPage() {
                 />
                 <div className="rounded-[28px] border border-white/10 bg-white/5 p-6">
                   <p className="text-sm text-white/70">Quick actions</p>
-                  <div className="mt-4 flex flex-wrap gap-3">
+                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
                     <Button
                       className="rounded-full bg-amber-500 text-white hover:bg-amber-400"
                       onClick={() => setQuickSellOpen(true)}
@@ -195,7 +195,7 @@ export default function AdminPage() {
                     </Button>
                     <Button
                       variant="ghost"
-                      className="rounded-full text-white hover:bg-white/10"
+                      className="rounded-full text-white hover:bg-white/10 sm:col-span-2"
                       onClick={handleLogout}
                     >
                       <LogOut className="mr-2 h-4 w-4" />
@@ -206,7 +206,7 @@ export default function AdminPage() {
               </div>
             </section>
 
-            <section className="grid gap-6 lg:grid-cols-2">
+            <section className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr] 2xl:grid-cols-[1.2fr_0.8fr]">
               <HousePurseOverview houses={houses} />
               <PreviousSalesCard entries={recentSales} />
             </section>

@@ -1,11 +1,12 @@
 import { Wallet } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
 import { House } from "@/lib/types";
 
 interface HousePurseOverviewProps {
   houses: House[];
 }
+
+const getAccent = (color?: string) => color || "#38bdf8";
 
 export const HousePurseOverview = ({ houses }: HousePurseOverviewProps) => {
   return (
@@ -25,6 +26,7 @@ export const HousePurseOverview = ({ houses }: HousePurseOverviewProps) => {
           const percent = house.totalPurse
             ? Math.round((spent / house.totalPurse) * 100)
             : 0;
+          const accent = getAccent(house.colorCode);
 
           return (
             <div
@@ -40,7 +42,12 @@ export const HousePurseOverview = ({ houses }: HousePurseOverviewProps) => {
               <p className="text-sm text-white/60">
                 Spent ₹{(spent / 1000).toFixed(0)}K
               </p>
-              <Progress value={percent} className="mt-3 h-2 rounded-full bg-white/10" />
+              <div className="mt-3 h-2 rounded-full bg-white/10">
+                <span
+                  className="block h-full rounded-full"
+                  style={{ width: `${percent}%`, backgroundColor: accent }}
+                />
+              </div>
               <p className="mt-2 text-xs uppercase tracking-[0.3em] text-white/50">
                 {percent}% purse used
               </p>
