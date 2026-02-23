@@ -1,6 +1,1 @@
-{
-  "/api/import/players/route": "app/api/import/players/route.js",
-  "/page": "app/page.js",
-  "/audience/page": "app/audience/page.js",
-  "/admin/page": "app/admin/page.js"
-}
+{}
